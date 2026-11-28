@@ -124,14 +124,12 @@
     }
 
     #cellSheetModal,
-    #backupSheetModal,
-    #medEditSheetModal {
+    #backupSheetModal {
       display: none;
     }
 
     #cellSheetModal.sheet-open,
-    #backupSheetModal.sheet-open,
-    #medEditSheetModal.sheet-open {
+    #backupSheetModal.sheet-open {
       display: flex;
     }
   </style>
@@ -161,7 +159,7 @@
               Noble's Health Tracker
             </h1>
             <p class="text-xs text-blue-700 font-bold mt-0.5 truncate">
-              血糖、血壓與用藥隨身紀錄
+              血糖與血壓隨身紀錄
             </p>
           </div>
         </div>
@@ -176,10 +174,10 @@
       </header>
 
       <!-- Main Scrollable Body -->
-      <main id="mainScrollContainer" class="flex-1 overflow-y-auto px-3.5 pt-4 pb-36 space-y-4">
+      <main id="mainScrollContainer" class="flex-1 overflow-y-auto px-3.5 pt-4 pb-44 space-y-4">
 
         <!-- ================================================================== -->
-        <!-- TAB 0: 今日紀錄 (TODAY OVERVIEW & MEDICATION REMINDER)             -->
+        <!-- TAB 0: 今日紀錄 (TODAY OVERVIEW)                                   -->
         <!-- ================================================================== -->
         <section id="view-today" class="space-y-4">
           <!-- Top Today Date Banner -->
@@ -197,9 +195,6 @@
             </div>
             <span class="px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-extrabold">今日</span>
           </div>
-
-          <!-- Top Reminder: Today's Medicine, Chinese Medicine & Insulin -->
-          <div id="todayMedicationSection" class="space-y-3"></div>
 
           <!-- Today's Glucose Progress Hero Card (Without Date) -->
           <div id="todayHeroCard" class="bg-gradient-to-br from-blue-700 via-blue-800 to-indigo-900 rounded-3xl p-4 text-white shadow-lg shadow-blue-900/20 space-y-3.5"></div>
@@ -458,114 +453,32 @@
           <!-- Latest Blood Pressure Card -->
           <div id="overviewBpCard" class="bg-white rounded-2xl p-4 border border-blue-100 shadow-sm"></div>
         </section>
-
-        <!-- ================================================================== -->
-        <!-- TAB 4: 服藥紀錄 (MEDICATION TAKING HISTORY LOG)                    -->
-        <!-- ================================================================== -->
-        <section id="view-history" class="hidden space-y-4">
-          <!-- Month Switcher & Monthly Medication Summary -->
-          <div class="bg-white rounded-2xl p-4 border border-blue-100 shadow-sm space-y-3.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5">
-                <button id="medPrevMonthBtn" type="button" aria-label="上個月"
-                  class="w-11 h-11 rounded-xl bg-blue-50 hover:bg-blue-100 active:scale-95 text-blue-800 transition-all flex items-center justify-center">
-                  <i data-lucide="chevron-left" class="w-5 h-5"></i>
-                </button>
-                <h2 id="medMonthTitleText" class="text-lg font-extrabold text-slate-900 px-2 num-tabular">
-                  2026年 11月
-                </h2>
-                <button id="medNextMonthBtn" type="button" aria-label="下個月"
-                  class="w-11 h-11 rounded-xl bg-blue-50 hover:bg-blue-100 active:scale-95 text-blue-800 transition-all flex items-center justify-center">
-                  <i data-lucide="chevron-right" class="w-5 h-5"></i>
-                </button>
-              </div>
-
-              <button id="medResetMonthBtn" type="button"
-                class="hidden min-h-[42px] px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-sm font-extrabold hover:bg-blue-700 active:scale-95 transition-all">
-                回到本月
-              </button>
-            </div>
-
-            <!-- 3 Monthly Medication KPI Tiles -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-slate-100">
-              <div class="bg-blue-50/80 rounded-xl px-2 py-2.5 text-center border border-blue-100">
-                <p class="text-xs font-extrabold text-blue-800">西藥次數</p>
-                <p id="medMonthWesternCount" class="text-lg font-black text-blue-950 mt-0.5 num-tabular">0 次</p>
-              </div>
-              <div class="bg-teal-50/80 rounded-xl px-2 py-2.5 text-center border border-teal-100">
-                <p class="text-xs font-extrabold text-teal-800">胰島素次數</p>
-                <p id="medMonthInsulinCount" class="text-lg font-black text-teal-900 mt-0.5 num-tabular">0 次</p>
-              </div>
-              <div class="bg-amber-50/80 rounded-xl px-2 py-2.5 text-center border border-amber-100">
-                <p class="text-xs font-extrabold text-amber-800">中藥次數</p>
-                <p id="medMonthChineseCount" class="text-lg font-black text-amber-900 mt-0.5 num-tabular">0 次</p>
-              </div>
-              <div class="bg-purple-50/80 rounded-xl px-2 py-2.5 text-center border border-purple-100">
-                <p class="text-xs font-extrabold text-purple-800">鉀水次數</p>
-                <p id="medMonthPotassiumCount" class="text-lg font-black text-purple-900 mt-0.5 num-tabular">0 次</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Filter Pills -->
-          <div class="grid grid-cols-5 gap-1 bg-blue-100/70 p-1 rounded-2xl">
-            <button type="button" data-med-filter="all"
-              class="med-filter-btn min-h-[42px] py-2 px-1 rounded-xl text-xs font-extrabold bg-white text-blue-900 shadow-xs transition-all">
-              全部
-            </button>
-            <button type="button" data-med-filter="western"
-              class="med-filter-btn min-h-[42px] py-2 px-1 rounded-xl text-xs font-extrabold text-slate-700 transition-all">
-              西藥
-            </button>
-            <button type="button" data-med-filter="insulin"
-              class="med-filter-btn min-h-[42px] py-2 px-1 rounded-xl text-xs font-extrabold text-slate-700 transition-all">
-              胰島素
-            </button>
-            <button type="button" data-med-filter="chinese"
-              class="med-filter-btn min-h-[42px] py-2 px-1 rounded-xl text-xs font-extrabold text-slate-700 transition-all">
-              中藥
-            </button>
-            <button type="button" data-med-filter="potassium"
-              class="med-filter-btn min-h-[42px] py-2 px-1 rounded-xl text-xs font-extrabold text-slate-700 transition-all">
-              鉀水
-            </button>
-          </div>
-
-          <!-- Daily Medication Log Timeline List -->
-          <div id="medicationHistoryContainer" class="space-y-3"></div>
-        </section>
       </main>
 
-      <!-- Fixed Bottom Navigation Bar (5 Tabs — Elderly-Friendly Large Touch Targets) -->
-      <nav aria-label="主導覽列" class="bottom-nav-bar bg-white/98 backdrop-blur-md border-t-2 border-blue-200 shadow-[0_-6px_20px_rgba(15,23,42,0.08)] px-1.5 pt-2 safe-bottom grid grid-cols-5 gap-1 shrink-0">
+      <!-- Fixed Bottom Navigation Bar (4 Tabs — Elderly-Friendly Large Touch Targets) -->
+      <nav aria-label="主導覽列" class="bottom-nav-bar bg-white/98 backdrop-blur-md border-t-2 border-blue-200 shadow-[0_-6px_20px_rgba(15,23,42,0.08)] px-2 pt-2 safe-bottom grid grid-cols-4 gap-1.5 shrink-0">
         <button type="button" data-tab="today"
-          class="nav-tab-btn min-h-[68px] py-2 px-0.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-blue-800 bg-blue-100/90 border-2 border-blue-300 font-black shadow-xs active:scale-95 transition-all">
-          <i data-lucide="calendar-heart" class="w-7 h-7"></i>
+          class="nav-tab-btn min-h-[68px] py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-blue-800 bg-blue-100/90 border-2 border-blue-300 font-black shadow-xs active:scale-95 transition-all">
+          <i data-lucide="calendar-heart" class="w-6 h-6"></i>
+          <span class="text-xs font-black leading-none tracking-tight">今日紀錄</span>
+      <!-- Fixed Bottom Navigation Bar (3 Tabs — Elderly-Friendly Large Touch Targets) -->
+      <nav aria-label="主導覽列" class="bottom-nav-bar bg-white/98 backdrop-blur-md border-t-2 border-blue-200 shadow-[0_-6px_20px_rgba(15,23,42,0.08)] px-2 pt-2 safe-bottom grid grid-cols-3 gap-1.5 shrink-0">
+        <button type="button" data-tab="today"
+          class="nav-tab-btn min-h-[68px] py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-blue-800 bg-blue-100/90 border-2 border-blue-300 font-black shadow-xs active:scale-95 transition-all">
+          <i data-lucide="calendar-heart" class="w-6 h-6"></i>
           <span class="text-xs font-black leading-none tracking-tight">今日紀錄</span>
         </button>
 
         <button type="button" data-tab="monthly"
-          class="nav-tab-btn min-h-[68px] py-2 px-0.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-slate-700 hover:bg-slate-100 border-2 border-transparent font-extrabold active:scale-95 transition-all">
-          <i data-lucide="table-2" class="w-7 h-7"></i>
+          class="nav-tab-btn min-h-[68px] py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-slate-700 hover:bg-slate-100 border-2 border-transparent font-extrabold active:scale-95 transition-all">
+          <i data-lucide="table-2" class="w-6 h-6"></i>
           <span class="text-xs font-extrabold leading-none tracking-tight">血糖</span>
         </button>
 
-        <button type="button" data-tab="log"
-          class="nav-tab-btn min-h-[68px] py-2 px-0.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-slate-700 hover:bg-slate-100 border-2 border-transparent font-extrabold active:scale-95 transition-all">
-          <i data-lucide="plus-circle" class="w-7 h-7"></i>
-          <span class="text-xs font-extrabold leading-none tracking-tight">紀錄</span>
-        </button>
-
         <button type="button" data-tab="overview"
-          class="nav-tab-btn min-h-[68px] py-2 px-0.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-slate-700 hover:bg-slate-100 border-2 border-transparent font-extrabold active:scale-95 transition-all">
-          <i data-lucide="heart-pulse" class="w-7 h-7"></i>
+          class="nav-tab-btn min-h-[68px] py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-slate-700 hover:bg-slate-100 border-2 border-transparent font-extrabold active:scale-95 transition-all">
+          <i data-lucide="heart-pulse" class="w-6 h-6"></i>
           <span class="text-xs font-extrabold leading-none tracking-tight">血壓</span>
-        </button>
-
-        <button type="button" data-tab="history"
-          class="nav-tab-btn min-h-[68px] py-2 px-0.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-slate-700 hover:bg-slate-100 border-2 border-transparent font-extrabold active:scale-95 transition-all">
-          <i data-lucide="pill" class="w-7 h-7"></i>
-          <span class="text-xs font-extrabold leading-none tracking-tight">服藥紀錄</span>
         </button>
       </nav>
 
@@ -625,43 +538,6 @@
       </div>
 
       <!-- ================================================================== -->
-      <!-- BOTTOM SHEET MODAL FOR EDITING MEDICATION LOG TIME                 -->
-      <!-- ================================================================== -->
-      <div id="medEditSheetModal" class="fixed sm:absolute inset-0 z-50 flex-col justify-end bg-slate-900/50 backdrop-blur-[1px]">
-        <div id="medEditSheetBackdrop" class="flex-1 w-full"></div>
-        <div class="sheet-animate bg-white rounded-t-3xl p-5 shadow-2xl border-t border-slate-100 max-h-[85vh] overflow-y-auto space-y-4">
-          <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto"></div>
-
-          <div class="flex items-center justify-between">
-            <div>
-              <h3 id="medEditTitleText" class="text-lg font-extrabold text-slate-900">修改服藥時間</h3>
-              <p id="medEditSubtitleText" class="text-sm text-slate-600 mt-0.5">請選擇新的服藥時間</p>
-            </div>
-            <button id="closeMedEditSheetBtn" type="button" aria-label="關閉"
-              class="w-11 h-11 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center">
-              <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-          </div>
-
-          <form id="medEditForm" class="bg-blue-50/70 rounded-2xl p-4 border border-blue-200/80 space-y-4">
-            <div>
-              <label for="medEditTimeInput" class="block text-sm font-extrabold text-slate-800 mb-1.5">
-                新的服用／施打時間（可直接輸入數字，如 0830）
-              </label>
-              <input id="medEditTimeInput" type="text" inputMode="numeric" maxlength="5" placeholder="例如 08:30 或 0830"
-                class="direct-time-input w-full text-2xl font-black text-slate-900 bg-white border-2 border-slate-300 focus:border-blue-600 rounded-xl px-4 py-3 outline-none num-tabular" required />
-            </div>
-
-            <button type="submit"
-              class="min-h-[52px] w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-base font-extrabold shadow-sm transition-all flex items-center justify-center gap-2">
-              <i data-lucide="check" class="w-5 h-5"></i>
-              <span>確認修改時間</span>
-            </button>
-          </form>
-        </div>
-      </div>
-
-      <!-- ================================================================== -->
       <!-- JSON FILE-ONLY BACKUP & RESTORE MODAL SHEET                        -->
       <!-- ================================================================== -->
       <div id="backupSheetModal" class="fixed sm:absolute inset-0 z-50 flex-col justify-end bg-slate-900/50 backdrop-blur-[1px]">
@@ -690,7 +566,7 @@
               <span>匯出備份檔案 (.json)</span>
             </h4>
             <p class="text-sm text-slate-700 leading-relaxed">
-              將所有血糖、血壓及用藥打卡紀錄下載成標準 JSON 備份檔案，妥善保存於手機或雲端。
+              將所有血糖與血壓紀錄下載成標準 JSON 備份檔案，妥善保存於手機或雲端。
             </p>
             <button id="modalExportJsonFileBtn" type="button"
               class="min-h-[52px] w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-base font-extrabold shadow-sm transition-all flex items-center justify-center gap-2">
@@ -738,7 +614,6 @@
     (function () {
       const STORAGE_KEY = 'vitaltrack_tw_readings_v4_nov_real';
       const STORAGE_INIT_KEY = 'vitaltrack_tw_initialized_v4_nov_real';
-      const MED_STORAGE_KEY = 'vitaltrack_tw_medications_v1';
       const MGDL_PER_MMOL = 18.0182;
 
       const PRIMARY_SLOTS = [
@@ -754,340 +629,6 @@
       ];
 
       const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
-
-      // 7 Western Medicine Daily Slots with standard anchor hours & smart next-slot estimation
-      // 早餐 09:00、午餐 13:00、晚餐 19:00（餐前約 30–60 分鐘、餐後約 30 分鐘）
-      const WESTERN_MED_SLOTS = [
-        { id: 'morning', label: '早上', defaultHour: 8, defaultMin: 30, minGapMins: 30 },
-        { id: 'after_breakfast', label: '早餐後', defaultHour: 9, defaultMin: 30, minGapMins: 150 },
-        { id: 'before_lunch', label: '午餐前', defaultHour: 12, defaultMin: 30, minGapMins: 30 },
-        { id: 'after_lunch', label: '午餐後', defaultHour: 13, defaultMin: 30, minGapMins: 240 },
-        { id: 'before_dinner', label: '晚餐前', defaultHour: 18, defaultMin: 30, minGapMins: 30 },
-        { id: 'after_dinner', label: '晚餐後', defaultHour: 19, defaultMin: 30, minGapMins: 150 },
-        { id: 'bedtime', label: '睡前', defaultHour: 22, defaultMin: 0, minGapMins: 480 }
-      ];
-
-      function detectWesternSlotByTime(dt, completedSlotIds = []) {
-        const mins = dt.getHours() * 60 + dt.getMinutes();
-        let candidateId = 'bedtime';
-        if (mins < 9 * 60) candidateId = 'morning';
-        else if (mins < 11 * 60 + 30) candidateId = 'after_breakfast';
-        else if (mins < 13 * 60 + 15) candidateId = 'before_lunch';
-        else if (mins < 16 * 60 + 30) candidateId = 'after_lunch';
-        else if (mins < 19 * 60 + 15) candidateId = 'before_dinner';
-        else if (mins < 21 * 60) candidateId = 'after_dinner';
-        else candidateId = 'bedtime';
-
-        if (!completedSlotIds.includes(candidateId)) {
-          return WESTERN_MED_SLOTS.find((s) => s.id === candidateId) || WESTERN_MED_SLOTS[0];
-        }
-        const candIdx = WESTERN_MED_SLOTS.findIndex((s) => s.id === candidateId);
-        for (let i = candIdx + 1; i < WESTERN_MED_SLOTS.length; i++) {
-          if (!completedSlotIds.includes(WESTERN_MED_SLOTS[i].id)) {
-            return WESTERN_MED_SLOTS[i];
-          }
-        }
-        return WESTERN_MED_SLOTS.find((s) => !completedSlotIds.includes(s.id)) || WESTERN_MED_SLOTS[WESTERN_MED_SLOTS.length - 1];
-      }
-
-      function computeNextWesternSchedule(westernLogs, chineseLogs = [], potassiumLogs = []) {
-        const lastChineseIso =
-          Array.isArray(chineseLogs) && chineseLogs.length > 0
-            ? chineseLogs[chineseLogs.length - 1]
-            : null;
-        const lastChineseDt = lastChineseIso ? new Date(lastChineseIso) : null;
-        const minTargetAfterChinese =
-          lastChineseDt && !isNaN(lastChineseDt.getTime())
-            ? new Date(lastChineseDt.getTime() + 120 * 60000)
-            : null;
-
-        const lastPotassiumIso =
-          Array.isArray(potassiumLogs) && potassiumLogs.length > 0
-            ? potassiumLogs[potassiumLogs.length - 1]
-            : null;
-        const lastPotassiumDt = lastPotassiumIso ? new Date(lastPotassiumIso) : null;
-        const minTargetAfterPotassium =
-          lastPotassiumDt && !isNaN(lastPotassiumDt.getTime())
-            ? new Date(lastPotassiumDt.getTime() + 180 * 60000)
-            : null;
-
-        function applyOtherMedDelays(baseDt) {
-          let dt = baseDt;
-          let delayedByChinese = false;
-          let delayedByPotassium = false;
-          if (minTargetAfterChinese && minTargetAfterChinese > dt) {
-            dt = minTargetAfterChinese;
-            delayedByChinese = true;
-          }
-          if (minTargetAfterPotassium && minTargetAfterPotassium > dt) {
-            dt = minTargetAfterPotassium;
-            delayedByPotassium = true;
-            delayedByChinese = false;
-          }
-          return { dt, delayedByChinese, delayedByPotassium };
-        }
-
-        if (!Array.isArray(westernLogs) || westernLogs.length === 0) {
-          const nowDt = new Date();
-          const suggestedSlot = detectWesternSlotByTime(nowDt, []);
-          const standardTarget = new Date(
-            nowDt.getFullYear(),
-            nowDt.getMonth(),
-            nowDt.getDate(),
-            suggestedSlot.defaultHour,
-            suggestedSlot.defaultMin,
-            0
-          );
-          const initialDt = standardTarget > nowDt ? standardTarget : nowDt;
-          const { dt: estimatedDt, delayedByChinese, delayedByPotassium } = applyOtherMedDelays(initialDt);
-          const isTomorrow = toDateKey(estimatedDt) !== toDateKey(nowDt);
-          const timeStr =
-            estimatedDt > nowDt
-              ? `${isTomorrow ? '明日 ' : ''}${toTimeStr(estimatedDt)}`
-              : '現在可服用';
-          return {
-            completedSlots: [],
-            nextSlotLabel: suggestedSlot.label,
-            nextTimeStr: timeStr,
-            delayedByChinese,
-            delayedByPotassium,
-            isAllDone: false
-          };
-        }
-
-        const completedSlots = [];
-        westernLogs.forEach((entry) => {
-          const iso = typeof entry === 'string' ? entry : entry.timestamp;
-          const dt = new Date(iso);
-          const slotObj =
-            typeof entry === 'object' && entry.slotId
-              ? WESTERN_MED_SLOTS.find((s) => s.id === entry.slotId) || detectWesternSlotByTime(dt, completedSlots)
-              : detectWesternSlotByTime(dt, completedSlots);
-          if (slotObj && !completedSlots.includes(slotObj.id)) {
-            completedSlots.push(slotObj.id);
-          }
-        });
-
-        const lastEntry = westernLogs[westernLogs.length - 1];
-        const lastIso = typeof lastEntry === 'string' ? lastEntry : lastEntry.timestamp;
-        const lastDt = new Date(lastIso);
-        const lastSlotId =
-          typeof lastEntry === 'object' && lastEntry.slotId
-            ? lastEntry.slotId
-            : completedSlots[completedSlots.length - 1] || 'morning';
-
-        const lastIdx = WESTERN_MED_SLOTS.findIndex((s) => s.id === lastSlotId);
-        let nextSlot = null;
-        for (let i = Math.max(0, lastIdx + 1); i < WESTERN_MED_SLOTS.length; i++) {
-          if (!completedSlots.includes(WESTERN_MED_SLOTS[i].id)) {
-            nextSlot = WESTERN_MED_SLOTS[i];
-            break;
-          }
-        }
-        if (!nextSlot) {
-          nextSlot = WESTERN_MED_SLOTS.find((s) => !completedSlots.includes(s.id)) || null;
-        }
-
-        if (!nextSlot || completedSlots.length >= WESTERN_MED_SLOTS.length) {
-          const tomorrowMorning = new Date(
-            lastDt.getFullYear(),
-            lastDt.getMonth(),
-            lastDt.getDate() + 1,
-            WESTERN_MED_SLOTS[0].defaultHour,
-            WESTERN_MED_SLOTS[0].defaultMin,
-            0
-          );
-          const { dt: estimatedDt, delayedByChinese, delayedByPotassium } = applyOtherMedDelays(tomorrowMorning);
-          return {
-            completedSlots,
-            nextSlotLabel: `明日 ${WESTERN_MED_SLOTS[0].label}`,
-            nextTimeStr: toTimeStr(estimatedDt),
-            delayedByChinese,
-            delayedByPotassium,
-            isAllDone: true
-          };
-        }
-
-        const currentSlotMeta = WESTERN_MED_SLOTS[Math.max(0, lastIdx)];
-        const standardTarget = new Date(
-          lastDt.getFullYear(),
-          lastDt.getMonth(),
-          lastDt.getDate(),
-          nextSlot.defaultHour,
-          nextSlot.defaultMin,
-          0
-        );
-        const minTargetByPress = new Date(lastDt.getTime() + currentSlotMeta.minGapMins * 60000);
-        const baseTarget = standardTarget > minTargetByPress ? standardTarget : minTargetByPress;
-        const { dt: estimatedDt, delayedByChinese, delayedByPotassium } = applyOtherMedDelays(baseTarget);
-
-        const isTomorrow = toDateKey(estimatedDt) !== toDateKey(lastDt);
-
-        return {
-          completedSlots,
-          nextSlotLabel: `${isTomorrow ? '明日 ' : ''}${nextSlot.label}`,
-          nextTimeStr: toTimeStr(estimatedDt),
-          delayedByChinese,
-          delayedByPotassium,
-          isAllDone: false
-        };
-      }
-
-      // Daily 7-Slot Medication Schedule mapped from Yan Chai Hospital (2026-10-22) & Outpatient List
-      const DAILY_MEDICATION_SCHEDULE = [
-        {
-          id: 'morning',
-          label: '早上',
-          subtitle: '早餐前約 1 小時／空肚及餐前針劑',
-          badgeTone: 'bg-sky-100 text-sky-900 border-sky-200',
-          items: [
-            {
-              name: 'SINEMET 25/100 TABLET',
-              zhHint: '息寧片 25/100（柏金遜症藥）',
-              doseText: '2 粒',
-              note: '早餐前一小時或空肚口服'
-            },
-            {
-              name: 'INSULIN ASPART (NOVORAPID) FLEXPEN',
-              zhHint: '諾和銳速效胰島素筆',
-              doseText: '10 單位',
-              note: '早餐前皮下注射',
-              isInjection: true
-            }
-          ]
-        },
-        {
-          id: 'after_breakfast',
-          label: '早餐後',
-          subtitle: '進餐時或早餐後口服藥物',
-          badgeTone: 'bg-blue-100 text-blue-900 border-blue-200',
-          items: [
-            { name: 'AMLODIPINE 10MG', zhHint: '氨氯地平（降血壓藥）', doseText: '1 粒', note: '每日一次' },
-            { name: 'ASPIRIN 80MG', zhHint: '阿司匹林（護心藥）', doseText: '1 粒', note: '進餐時或餐後服' },
-            { name: 'CYANOCOBALAMIN (VIT B12) 1000MCG', zhHint: '維他命 B12 藥片', doseText: '1 粒', note: '每日一次' },
-            { name: 'EMPAGLIFLOZIN 10MG', zhHint: '恩格列淨（排糖／護腎藥）', doseText: '1 粒', note: '進餐時服' },
-            { name: 'FENOFIBRATE 145MG', zhHint: '非諾貝特（降血脂藥）', doseText: '1 粒', note: '每日一次' },
-            { name: 'HYDRALAZINE HCL 10MG', zhHint: '肼屈嗪（降血壓藥）', doseText: '1 粒', note: '每日兩次（早／晚）' },
-            { name: 'KETOSTERIL TABLET', zhHint: '開同（腎科營養補充）', doseText: '3 粒', note: '進餐時服（每日三次）' },
-            { name: 'PREGABALIN 75MG', zhHint: '普瑞巴林（神經痛膠囊）', doseText: '1 粒', note: '每日一次' },
-            { name: 'ROSUVASTATIN 10MG', zhHint: '瑞舒伐他汀（降膽固醇藥）', doseText: '1 粒', note: '每日一次' },
-            { name: 'SODIUM BICARBONATE 300MG', zhHint: '碳酸氫鈉片（蘇打片）', doseText: '1 粒', note: '每日三次' },
-            { name: 'TELMISARTAN 40MG', zhHint: '替米沙坦（降血壓／護腎藥）', doseText: '1 粒', note: '每日兩次（早／晚）' },
-            { name: 'Calcium Carbonate 1g', zhHint: '碳酸鈣咀嚼片（鈣片）', doseText: '1 粒', note: '每日三次' },
-            { name: 'dimeticone 40mg', zhHint: '二甲硅油咀嚼片（消脹氣）', doseText: '1 粒', note: '每日三次' },
-            { name: 'finerenone 20mg (Kerendia)', zhHint: '非奈利酮（護腎藥）', doseText: '0.5 粒（半粒）', note: '每天早上一次' },
-            { name: 'Pesdon (domperidone) 10mg', zhHint: '多潘立酮（促進腸胃蠕動）', doseText: '1 粒', note: '每日三次' },
-            { name: 'Phyzidine (famotidine) 20mg', zhHint: '法莫替丁（胃藥）', doseText: '1 粒', note: '每日兩次（早／晚）' }
-          ]
-        },
-        {
-          id: 'before_lunch',
-          label: '午餐前',
-          subtitle: '午餐前約 1 小時及餐前針劑',
-          badgeTone: 'bg-sky-100 text-sky-900 border-sky-200',
-          items: [
-            {
-              name: 'SINEMET 25/100 TABLET',
-              zhHint: '息寧片 25/100（柏金遜症藥）',
-              doseText: '2 粒',
-              note: '午餐前一小時或空肚口服'
-            },
-            {
-              name: 'INSULIN ASPART (NOVORAPID) FLEXPEN',
-              zhHint: '諾和銳速效胰島素筆',
-              doseText: '10 單位',
-              note: '午餐前皮下注射',
-              isInjection: true
-            }
-          ]
-        },
-        {
-          id: 'after_lunch',
-          label: '午餐後',
-          subtitle: '進餐時或午餐後口服藥物',
-          badgeTone: 'bg-blue-100 text-blue-900 border-blue-200',
-          items: [
-            { name: 'KETOSTERIL TABLET', zhHint: '開同（腎科營養補充）', doseText: '3 粒', note: '進餐時服（每日三次）' },
-            { name: 'SODIUM BICARBONATE 300MG', zhHint: '碳酸氫鈉片（蘇打片）', doseText: '1 粒', note: '每日三次' },
-            { name: 'Calcium Carbonate 1g', zhHint: '碳酸鈣咀嚼片（鈣片）', doseText: '1 粒', note: '每日三次' },
-            { name: 'dimeticone 40mg', zhHint: '二甲硅油咀嚼片（消脹氣）', doseText: '1 粒', note: '每日三次' },
-            { name: 'Pesdon (domperidone) 10mg', zhHint: '多潘立酮（促進腸胃蠕動）', doseText: '1 粒', note: '每日三次' }
-          ]
-        },
-        {
-          id: 'before_dinner',
-          label: '晚餐前',
-          subtitle: '晚餐前約 1 小時及餐前針劑',
-          badgeTone: 'bg-sky-100 text-sky-900 border-sky-200',
-          items: [
-            {
-              name: 'SINEMET 25/100 TABLET',
-              zhHint: '息寧片 25/100（柏金遜症藥）',
-              doseText: '2 粒',
-              note: '晚餐前一小時或空肚口服'
-            },
-            {
-              name: 'INSULIN ASPART (NOVORAPID) FLEXPEN',
-              zhHint: '諾和銳速效胰島素筆',
-              doseText: '6 單位',
-              note: '晚餐前皮下注射',
-              isInjection: true
-            }
-          ]
-        },
-        {
-          id: 'after_dinner',
-          label: '晚餐後',
-          subtitle: '進餐時或晚餐後口服藥物',
-          badgeTone: 'bg-blue-100 text-blue-900 border-blue-200',
-          items: [
-            { name: 'HYDRALAZINE HCL 10MG', zhHint: '肼屈嗪（降血壓藥）', doseText: '1 粒', note: '每日兩次（早／晚）' },
-            { name: 'KETOSTERIL TABLET', zhHint: '開同（腎科營養補充）', doseText: '3 粒', note: '進餐時服（每日三次）' },
-            { name: 'SODIUM BICARBONATE 300MG', zhHint: '碳酸氫鈉片（蘇打片）', doseText: '1 粒', note: '每日三次' },
-            { name: 'TELMISARTAN 40MG', zhHint: '替米沙坦（降血壓／護腎藥）', doseText: '1 粒', note: '每日兩次（早／晚）' },
-            { name: 'Calcium Carbonate 1g', zhHint: '碳酸鈣咀嚼片（鈣片）', doseText: '1 粒', note: '每日三次' },
-            { name: 'dimeticone 40mg', zhHint: '二甲硅油咀嚼片（消脹氣）', doseText: '1 粒', note: '每日三次' },
-            { name: 'Pesdon (domperidone) 10mg', zhHint: '多潘立酮（促進腸胃蠕動）', doseText: '1 粒', note: '每日三次' },
-            { name: 'Phyzidine (famotidine) 20mg', zhHint: '法莫替丁（胃藥）', doseText: '1 粒', note: '每日兩次（早／晚）' }
-          ]
-        },
-        {
-          id: 'bedtime',
-          label: '睡前',
-          subtitle: '臨睡前口服藥及長效胰島素',
-          badgeTone: 'bg-indigo-100 text-indigo-900 border-indigo-200',
-          items: [
-            {
-              name: 'SINEMET 25/100 TABLET',
-              zhHint: '息寧片 25/100（柏金遜症藥）',
-              doseText: '1 粒',
-              note: '臨睡前口服一次'
-            },
-            {
-              name: 'INSULIN GLARGINE (LANTUS SOLOSTAR) PEN',
-              zhHint: '來得時長效胰島素筆',
-              doseText: '10 單位',
-              note: '臨睡前皮下注射一次',
-              isInjection: true
-            }
-          ]
-        }
-      ];
-
-      const PERIODIC_MEDICATIONS = [
-        {
-          name: 'POLYSTYRENE SULPHONATE CALCIUM POWDER',
-          zhHint: '聚苯乙烯磺酸鈣散（降血鉀粉劑）',
-          doseText: '每次 15 克',
-          schedule: '每星期共三次（當天一次口服）'
-        },
-        {
-          name: 'DARBEPOETIN ALFA (NESP) SYRINGE 120MCG/0.5ML',
-          zhHint: '補血針（長效紅血球生成素針劑）',
-          doseText: '每次 120 微克',
-          schedule: '每四星期一次（當天皮下注射）'
-        }
-      ];
 
       function buildSampleReadings() {
         const year = new Date().getFullYear();
@@ -1161,20 +702,15 @@
         activeTab: 'today',
         displayUnit: 'mmol/L',
         readings: [],
-        medLogs: {}, // { 'YYYY-MM-DD': { western: [...], insulinOrange: [...], insulinGrey: [...], chinese: [...], chineseTarget: 0|1|2, potassium: [...], potassiumTarget: 0|1 } }
         selectedYear: now.getFullYear(),
         selectedMonth: now.getMonth(),
         bpYear: now.getFullYear(),
         bpMonth: now.getMonth(),
-        medYear: now.getFullYear(),
-        medMonth: now.getMonth(),
-        medFilter: 'all',
         logMode: 'glucose',
         selectedSlot: 'fasting',
         slotManuallyChosen: false,
         importMode: 'merge',
-        sheetContext: null,
-        medEditContext: null
+        sheetContext: null
       };
 
       // ======================================================================
@@ -1442,14 +978,6 @@
             localStorage.setItem(STORAGE_INIT_KEY, 'true');
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state.readings));
           }
-
-          const savedMeds = localStorage.getItem(MED_STORAGE_KEY);
-          if (savedMeds) {
-            const parsedMeds = JSON.parse(savedMeds);
-            if (parsedMeds && typeof parsedMeds === 'object') {
-              state.medLogs = parsedMeds;
-            }
-          }
         } catch (err) {
           console.error('Failed to load state:', err);
           if (state.readings.length === 0) {
@@ -1461,518 +989,14 @@
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state.readings));
-          localStorage.setItem(MED_STORAGE_KEY, JSON.stringify(state.medLogs));
         } catch (err) {
           console.error('Failed to save state:', err);
         }
       }
 
       // ======================================================================
-      // MEDICATION TRACKING HELPERS (WESTERN, INSULIN ORANGE/GREY, CHINESE, POTASSIUM)
-      // ======================================================================
-      function getWeekDateKeys(referenceDateObj) {
-        const d = new Date(
-          referenceDateObj.getFullYear(),
-          referenceDateObj.getMonth(),
-          referenceDateObj.getDate()
-        );
-        const dayOfWeek = d.getDay(); // 0 (Sun) - 6 (Sat)
-        const sunday = new Date(d.getFullYear(), d.getMonth(), d.getDate() - dayOfWeek);
-        const keys = [];
-        for (let i = 0; i < 7; i++) {
-          const cur = new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + i);
-          keys.push(toDateKey(cur));
-        }
-        return keys;
-      }
-
-      function getWeeklyPotassiumCount(referenceDateObj) {
-        const weekKeys = getWeekDateKeys(referenceDateObj);
-        let count = 0;
-        weekKeys.forEach((k) => {
-          const entry = state.medLogs && state.medLogs[k];
-          if (entry && Array.isArray(entry.potassium)) {
-            count += entry.potassium.length;
-          }
-        });
-        return count;
-      }
-
-      function getTodayMedRecord(dateKey) {
-        if (!state.medLogs[dateKey]) {
-          state.medLogs[dateKey] = {
-            western: [],
-            insulinOrange: [],
-            insulinGrey: [],
-            chinese: [],
-            chineseTarget: 2,
-            potassium: [],
-            potassiumTarget: 0
-          };
-        }
-        const rec = state.medLogs[dateKey];
-        if (!Array.isArray(rec.western)) rec.western = [];
-        // Migrate legacy insulin array if present
-        if (Array.isArray(rec.insulin) && rec.insulin.length > 0 && !rec._insulinMigrated) {
-          if (!Array.isArray(rec.insulinOrange)) rec.insulinOrange = [];
-          if (!Array.isArray(rec.insulinGrey)) rec.insulinGrey = [];
-          rec.insulin.forEach((iso) => {
-            const dt = new Date(iso);
-            if (!isNaN(dt.getTime()) && dt.getHours() >= 21) {
-              rec.insulinGrey.push(iso);
-            } else {
-              rec.insulinOrange.push(iso);
-            }
-          });
-          rec._insulinMigrated = true;
-        }
-        if (!Array.isArray(rec.insulinOrange)) rec.insulinOrange = [];
-        if (!Array.isArray(rec.insulinGrey)) rec.insulinGrey = [];
-        if (!Array.isArray(rec.chinese)) rec.chinese = [];
-        if (![0, 1, 2].includes(rec.chineseTarget)) rec.chineseTarget = 2;
-        if (!Array.isArray(rec.potassium)) rec.potassium = [];
-        if (![0, 1].includes(rec.potassiumTarget)) {
-          rec.potassiumTarget = rec.potassium.length > 0 ? 1 : 0;
-        }
-        return rec;
-      }
-
-      function setTodayChineseTarget(num) {
-        const todayKey = toDateKey(new Date());
-        const rec = getTodayMedRecord(todayKey);
-        rec.chineseTarget = num;
-        saveState();
-        renderAll();
-        showToast(num === 0 ? '今日設定為免服中藥 (0 次)' : `今日中藥目標設為 ${num} 次`);
-      }
-
-      function setTodayPotassiumTarget(num) {
-        const todayKey = toDateKey(new Date());
-        const rec = getTodayMedRecord(todayKey);
-        rec.potassiumTarget = num;
-        saveState();
-        renderAll();
-        showToast(num === 0 ? '今日設定為免服鉀水 (0 次)' : '今日鉀水目標設為 1 次');
-      }
-
-      function recordMedicationDose(medType) {
-        const nowDt = new Date();
-        const todayKey = toDateKey(nowDt);
-        const rec = getTodayMedRecord(todayKey);
-        const isoNow = nowDt.toISOString();
-
-        if (medType === 'western') {
-          const sched = computeNextWesternSchedule(rec.western, rec.chinese, rec.potassium);
-          const slotObj = detectWesternSlotByTime(nowDt, sched.completedSlots);
-          rec.western.push({ timestamp: isoNow, slotId: slotObj.id });
-          saveState();
-          renderAll();
-          const cmEst = toTimeStr(new Date(nowDt.getTime() + 120 * 60000));
-          const potEst = toTimeStr(new Date(nowDt.getTime() + 180 * 60000));
-          if (rec.potassiumTarget > 0 && rec.potassium.length < rec.potassiumTarget) {
-            showToast(`已記錄西藥（${slotObj.label}），鉀水需於 ${potEst} 後服用（隔3小時）`);
-          } else if (rec.chineseTarget > 0) {
-            showToast(`已記錄西藥（${slotObj.label}），中藥預計 ${cmEst} 後服用（隔2小時）`);
-          } else {
-            showToast(`已記錄西藥（${slotObj.label} ${toTimeStr(nowDt)}）`);
-          }
-        } else if (medType === 'insulinOrange') {
-          rec.insulinOrange.push(isoNow);
-          saveState();
-          renderAll();
-          showToast(`已記錄胰島素橙針（${toTimeStr(nowDt)}）`);
-        } else if (medType === 'insulinGrey') {
-          rec.insulinGrey.push(isoNow);
-          saveState();
-          renderAll();
-          showToast(`已記錄胰島素灰針（${toTimeStr(nowDt)}）`);
-        } else if (medType === 'chinese') {
-          if (rec.chineseTarget === 0) {
-            showToast('今日已設為免服中藥 (0 次)');
-            return;
-          }
-          rec.chinese.push(isoNow);
-          saveState();
-          renderAll();
-          const next2Hr = toTimeStr(new Date(nowDt.getTime() + 120 * 60000));
-          showToast(`已記錄中藥（${toTimeStr(nowDt)}），西藥及鉀水需於 ${next2Hr} 後服用（隔2小時）`);
-        } else if (medType === 'potassium') {
-          if (rec.potassiumTarget === 0) {
-            rec.potassiumTarget = 1;
-          }
-          rec.potassium.push(isoNow);
-          saveState();
-          renderAll();
-          const weeklyCnt = getWeeklyPotassiumCount(nowDt);
-          const nextWest3Hr = toTimeStr(new Date(nowDt.getTime() + 180 * 60000));
-          const nextCm2Hr = toTimeStr(new Date(nowDt.getTime() + 120 * 60000));
-          showToast(`已記錄鉀水（本週 ${weeklyCnt}/3 次），西藥需隔 3 小時（${nextWest3Hr} 後）、中藥需隔 2 小時（${nextCm2Hr} 後）`);
-        }
-      }
-
-      function undoLastMedicationDose(medType) {
-        const todayKey = toDateKey(new Date());
-        const rec = getTodayMedRecord(todayKey);
-        if (Array.isArray(rec[medType]) && rec[medType].length > 0) {
-          rec[medType].pop();
-          saveState();
-          renderAll();
-          showToast('已取消上一筆用藥打卡');
-        }
-      }
-
-      // ======================================================================
       // RENDER TODAY VIEW (TAB 0: 今日紀錄)
       // ======================================================================
-      function renderTodayMedicationSection() {
-        const container = document.getElementById('todayMedicationSection');
-        if (!container) return;
-
-        const nowDt = new Date();
-        const todayKey = toDateKey(nowDt);
-        const rec = getTodayMedRecord(todayKey);
-
-        const westSched = computeNextWesternSchedule(rec.western, rec.chinese, rec.potassium);
-        const lastWestEntry = rec.western.length > 0 ? rec.western[rec.western.length - 1] : null;
-        const lastWestIso = lastWestEntry
-          ? typeof lastWestEntry === 'string'
-            ? lastWestEntry
-            : lastWestEntry.timestamp
-          : null;
-        const lastWestDt = lastWestIso ? new Date(lastWestIso) : null;
-
-        const lastOrangeIso =
-          rec.insulinOrange.length > 0 ? rec.insulinOrange[rec.insulinOrange.length - 1] : null;
-        const lastOrangeDt = lastOrangeIso ? new Date(lastOrangeIso) : null;
-
-        const lastGreyIso =
-          rec.insulinGrey.length > 0 ? rec.insulinGrey[rec.insulinGrey.length - 1] : null;
-        const lastGreyDt = lastGreyIso ? new Date(lastGreyIso) : null;
-
-        const lastChineseIso = rec.chinese.length > 0 ? rec.chinese[rec.chinese.length - 1] : null;
-        const lastChineseDt = lastChineseIso ? new Date(lastChineseIso) : null;
-
-        const lastPotassiumIso =
-          rec.potassium.length > 0 ? rec.potassium[rec.potassium.length - 1] : null;
-        const lastPotassiumDt = lastPotassiumIso ? new Date(lastPotassiumIso) : null;
-        const weeklyPotassiumCount = getWeeklyPotassiumCount(nowDt);
-        const weeklyRemaining = Math.max(0, 3 - weeklyPotassiumCount);
-
-        // Calculate Chinese Medicine estimated time (2 hours after Western medicine AND 2 hours after Potassium water)
-        let chineseNextText = '請先服用西藥，系統將自動推算 2 小時後時間';
-        if (rec.chineseTarget === 0) {
-          chineseNextText = '今日設定不需服用中藥（0 次）';
-        } else if (rec.chinese.length >= rec.chineseTarget) {
-          chineseNextText = `今日中藥已全部完成（${rec.chinese.length} / ${rec.chineseTarget} 次）`;
-        } else {
-          const afterWestCm = lastWestDt ? new Date(lastWestDt.getTime() + 120 * 60000) : null;
-          const afterPotCm = lastPotassiumDt ? new Date(lastPotassiumDt.getTime() + 120 * 60000) : null;
-          let targetCmDt = null;
-          let cmReason = '';
-
-          if (afterWestCm && afterPotCm) {
-            if (afterPotCm > afterWestCm) {
-              targetCmDt = afterPotCm;
-              cmReason = '鉀水後 2 小時';
-            } else {
-              targetCmDt = afterWestCm;
-              cmReason = '西藥後 2 小時';
-            }
-          } else if (afterPotCm) {
-            targetCmDt = afterPotCm;
-            cmReason = '鉀水後 2 小時';
-          } else if (afterWestCm) {
-            targetCmDt = afterWestCm;
-            cmReason = '西藥後 2 小時';
-          }
-
-          if (targetCmDt) {
-            const isCmTomorrow = toDateKey(targetCmDt) !== todayKey;
-            chineseNextText = `預計 ${isCmTomorrow ? '明日 ' : ''}${toTimeStr(targetCmDt)} 後服用（${cmReason}）`;
-          }
-        }
-
-        // Calculate Insulin Orange (before meals: 早餐 09:00, 午餐 13:00, 晚餐 19:00) & Grey (bedtime) status
-        let orangeNextText = '每次進食前施打（早餐 09:00、午餐 13:00、晚餐 19:00 前）';
-        if (lastOrangeDt) {
-          const mins = lastOrangeDt.getHours() * 60 + lastOrangeDt.getMinutes();
-          if (mins < 11 * 60 + 30) orangeNextText = '下次預計：午餐進食前（約 13:00）';
-          else if (mins < 16 * 60 + 30) orangeNextText = '下次預計：晚餐進食前（約 19:00）';
-          else orangeNextText = '今日三餐前橙針已完成';
-        }
-
-        const greyNextText =
-          rec.insulinGrey.length > 0
-            ? `今日睡前灰針已完成（${toTimeStr(lastGreyDt)}）`
-            : '每日睡前施打一次（約 22:00）';
-
-        // Potassium water weekly & spacing reminder text (3 hours from Western, 2 hours from Chinese)
-        const afterWestPot = lastWestDt ? new Date(lastWestDt.getTime() + 180 * 60000) : null;
-        const afterCmPot = lastChineseDt ? new Date(lastChineseDt.getTime() + 120 * 60000) : null;
-        let targetPotDt = null;
-        let potReason = '';
-
-        if (afterWestPot && afterCmPot) {
-          if (afterWestPot >= afterCmPot) {
-            targetPotDt = afterWestPot;
-            potReason = '西藥後 3 小時';
-          } else {
-            targetPotDt = afterCmPot;
-            potReason = '中藥後 2 小時';
-          }
-        } else if (afterWestPot) {
-          targetPotDt = afterWestPot;
-          potReason = '西藥後 3 小時';
-        } else if (afterCmPot) {
-          targetPotDt = afterCmPot;
-          potReason = '中藥後 2 小時';
-        }
-
-        let potassiumHintText = '';
-        if (weeklyPotassiumCount >= 3) {
-          potassiumHintText = `本週已達標完成 ${weeklyPotassiumCount} / 3 次鉀水！`;
-        } else if (rec.potassium.length > 0) {
-          potassiumHintText = `今日已完成鉀水 • 本週已服 ${weeklyPotassiumCount} / 3 次，還需 ${weeklyRemaining} 次`;
-        } else if (targetPotDt) {
-          const isPotTomorrow = toDateKey(targetPotDt) !== todayKey;
-          potassiumHintText = `預計 ${isPotTomorrow ? '明日 ' : ''}${toTimeStr(targetPotDt)} 後服用（${potReason}）• 本週已服 ${weeklyPotassiumCount}/3 次`;
-        } else {
-          potassiumHintText = `本週已服 ${weeklyPotassiumCount} / 3 次，本週還需服用 ${weeklyRemaining} 次（需隔西藥3小時、中藥2小時）`;
-        }
-
-        const slotPillsHtml = WESTERN_MED_SLOTS.map((s) => {
-          const done = westSched.completedSlots.includes(s.id);
-          return `<span class="px-2 py-1 rounded-lg text-xs font-extrabold border ${
-            done
-              ? 'bg-blue-600 text-white border-blue-600'
-              : 'bg-slate-50 text-slate-600 border-slate-200'
-          }">${done ? '✓ ' : ''}${s.label}</span>`;
-        }).join('');
-
-        const cmTargetBtnsHtml = [0, 1, 2]
-          .map((cnt) => {
-            const active = rec.chineseTarget === cnt;
-            return `<button type="button" data-cm-target="${cnt}"
-              class="min-h-[40px] px-3 py-1 rounded-xl text-xs font-extrabold border transition-all ${
-                active
-                  ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
-                  : 'bg-white text-slate-700 border-slate-200 hover:bg-amber-50'
-              }">${cnt} 次</button>`;
-          })
-          .join('');
-
-        const potassiumTargetBtnsHtml = [0, 1]
-          .map((cnt) => {
-            const active = rec.potassiumTarget === cnt;
-            return `<button type="button" data-potassium-target="${cnt}"
-              class="min-h-[40px] px-3.5 py-1 rounded-xl text-xs font-extrabold border transition-all ${
-                active
-                  ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
-                  : 'bg-white text-slate-700 border-slate-200 hover:bg-purple-50'
-              }">${cnt} 次</button>`;
-          })
-          .join('');
-
-        container.innerHTML = `
-          <div class="bg-white rounded-2xl p-4 border-2 border-blue-200 shadow-sm space-y-3.5">
-            <div class="flex items-center justify-between">
-              <h3 class="text-base font-black text-blue-950 flex items-center gap-2">
-                <i data-lucide="pill" class="w-5 h-5 text-blue-600"></i>
-                <span>今日用藥提醒</span>
-              </h3>
-            </div>
-
-            <!-- 1. 西藥 (Western Medicine - 7 Slots) -->
-            <div class="bg-blue-50/70 rounded-2xl p-3.5 border border-blue-200 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <div>
-                  <div class="flex items-center gap-2">
-                    <span class="text-base font-black text-blue-950">西藥</span>
-                    <span class="text-xs font-extrabold bg-blue-600 text-white px-2.5 py-0.5 rounded-full num-tabular">
-                      ${westSched.completedSlots.length} / 7 次
-                    </span>
-                  </div>
-                  <p class="text-xs font-bold text-slate-600 mt-1">
-                    ${lastWestDt ? `上次服用：${toTimeStr(lastWestDt)}` : '今日尚未服用西藥'}
-                  </p>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  ${
-                    rec.western.length > 0
-                      ? `<button type="button" data-med-undo="western" class="min-h-[46px] px-2.5 rounded-xl bg-white text-slate-600 text-xs font-extrabold border border-slate-300">取消</button>`
-                      : ''
-                  }
-                  <button type="button" data-med-take="western"
-                    class="min-h-[48px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-sm font-extrabold shadow-sm transition-all">
-                    已服用
-                  </button>
-                </div>
-              </div>
-
-              <div class="bg-white rounded-xl px-3 py-2 border border-blue-100 text-xs font-extrabold text-blue-900">
-                下次預計：<span class="text-blue-700">${westSched.nextSlotLabel}（${westSched.nextTimeStr}）</span>
-                ${westSched.delayedByPotassium ? '<span class="block text-purple-700 mt-0.5">⚠️ 留意：需隔鉀水服用時間後 3 小時</span>' : ''}
-                ${westSched.delayedByChinese ? '<span class="block text-amber-700 mt-0.5">⚠️ 留意：需隔中藥服用時間後 2 小時</span>' : ''}
-              </div>
-
-              <div class="flex flex-wrap gap-1.5">
-                ${slotPillsHtml}
-              </div>
-            </div>
-
-            <!-- 2. 胰島素 (Insulin: 橙針進食前 + 灰針睡前) -->
-            <div class="bg-teal-50/70 rounded-2xl p-3.5 border border-teal-200 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-base font-black text-teal-950">胰島素</span>
-                <span class="text-xs font-extrabold bg-teal-600 text-white px-2.5 py-0.5 rounded-full num-tabular">
-                  橙針 ${rec.insulinOrange.length} 次 • 灰針 ${rec.insulinGrey.length} 次
-                </span>
-              </div>
-
-              <!-- 橙針 (Before meals) -->
-              <div class="bg-white rounded-xl p-3 border border-orange-200 space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <div>
-                    <div class="flex items-center gap-1.5">
-                      <span class="w-3 h-3 rounded-full bg-orange-500 inline-block"></span>
-                      <span class="text-sm font-black text-orange-950">橙針（進食前打）</span>
-                    </div>
-                    <p class="text-xs font-bold text-slate-600 mt-0.5">
-                      ${lastOrangeDt ? `上次施打：${toTimeStr(lastOrangeDt)}（已打 ${rec.insulinOrange.length} 次）` : '今日尚未施打橙針'}
-                    </p>
-                  </div>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    ${
-                      rec.insulinOrange.length > 0
-                        ? `<button type="button" data-med-undo="insulinOrange" class="min-h-[44px] px-2.5 rounded-xl bg-slate-50 text-slate-600 text-xs font-extrabold border border-slate-300">取消</button>`
-                        : ''
-                    }
-                    <button type="button" data-med-take="insulinOrange"
-                      class="min-h-[46px] px-3.5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-95 text-white text-sm font-extrabold shadow-sm transition-all">
-                      已打橙針
-                    </button>
-                  </div>
-                </div>
-                <p class="text-xs font-extrabold text-orange-800">${orangeNextText}</p>
-              </div>
-
-              <!-- 灰針 (Before bedtime) -->
-              <div class="bg-white rounded-xl p-3 border border-slate-300 space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <div>
-                    <div class="flex items-center gap-1.5">
-                      <span class="w-3 h-3 rounded-full bg-slate-600 inline-block"></span>
-                      <span class="text-sm font-black text-slate-900">灰針（睡前打）</span>
-                    </div>
-                    <p class="text-xs font-bold text-slate-600 mt-0.5">
-                      ${lastGreyDt ? `上次施打：${toTimeStr(lastGreyDt)}（已打 ${rec.insulinGrey.length} 次）` : '今日尚未施打灰針'}
-                    </p>
-                  </div>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    ${
-                      rec.insulinGrey.length > 0
-                        ? `<button type="button" data-med-undo="insulinGrey" class="min-h-[44px] px-2.5 rounded-xl bg-slate-50 text-slate-600 text-xs font-extrabold border border-slate-300">取消</button>`
-                        : ''
-                    }
-                    <button type="button" data-med-take="insulinGrey"
-                      class="min-h-[46px] px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 active:scale-95 text-white text-sm font-extrabold shadow-sm transition-all">
-                      已打灰針
-                    </button>
-                  </div>
-                </div>
-                <p class="text-xs font-extrabold text-slate-700">${greyNextText}</p>
-              </div>
-            </div>
-
-            <!-- 3. 中藥 (Chinese Medicine: 0 / 1 / 2 times) -->
-            <div class="bg-amber-50/70 rounded-2xl p-3.5 border border-amber-200 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <div>
-                  <div class="flex items-center gap-2">
-                    <span class="text-base font-black text-amber-950">中藥</span>
-                    <span class="text-xs font-extrabold bg-amber-600 text-white px-2.5 py-0.5 rounded-full num-tabular">
-                      ${rec.chinese.length} / ${rec.chineseTarget} 次
-                    </span>
-                  </div>
-                  <p class="text-xs font-bold text-slate-600 mt-1">
-                    ${lastChineseDt ? `上次服用：${toTimeStr(lastChineseDt)}` : '今日尚未服用中藥'}
-                  </p>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  ${
-                    rec.chinese.length > 0
-                      ? `<button type="button" data-med-undo="chinese" class="min-h-[46px] px-2.5 rounded-xl bg-white text-slate-600 text-xs font-extrabold border border-slate-300">取消</button>`
-                      : ''
-                  }
-                  <button type="button" data-med-take="chinese" ${rec.chineseTarget === 0 ? 'disabled' : ''}
-                    class="min-h-[48px] px-4 py-2 rounded-xl ${
-                      rec.chineseTarget === 0
-                        ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
-                        : 'bg-amber-600 hover:bg-amber-700 active:scale-95 text-white shadow-sm'
-                    } text-sm font-extrabold transition-all">
-                    已服用
-                  </button>
-                </div>
-              </div>
-
-              <div class="flex items-center justify-between gap-2 bg-white rounded-xl px-3 py-2 border border-amber-100">
-                <span class="text-xs font-extrabold text-slate-700">本日中藥次數：</span>
-                <div class="flex items-center gap-1.5">
-                  ${cmTargetBtnsHtml}
-                </div>
-              </div>
-
-              <p class="text-xs font-extrabold text-amber-900 bg-white/80 rounded-xl px-3 py-2 border border-amber-100">
-                ${chineseNextText}
-              </p>
-            </div>
-
-            <!-- 4. 鉀水 (Potassium Water: 0 / 1 time daily, 3 times weekly) -->
-            <div class="bg-purple-50/70 rounded-2xl p-3.5 border border-purple-200 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <div>
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-base font-black text-purple-950">鉀水</span>
-                    <span class="text-xs font-extrabold bg-purple-600 text-white px-2.5 py-0.5 rounded-full num-tabular">
-                      本週 ${weeklyPotassiumCount} / 3 次
-                    </span>
-                  </div>
-                  <p class="text-xs font-bold text-slate-600 mt-1">
-                    ${lastPotassiumDt ? `今日服用時間：${toTimeStr(lastPotassiumDt)}` : '今日尚未服用鉀水'}
-                  </p>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  ${
-                    rec.potassium.length > 0
-                      ? `<button type="button" data-med-undo="potassium" class="min-h-[46px] px-2.5 rounded-xl bg-white text-slate-600 text-xs font-extrabold border border-slate-300">取消</button>`
-                      : ''
-                  }
-                  <button type="button" data-med-take="potassium" ${rec.potassiumTarget === 0 ? 'disabled' : ''}
-                    class="min-h-[48px] px-4 py-2 rounded-xl ${
-                      rec.potassiumTarget === 0
-                        ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
-                        : 'bg-purple-600 hover:bg-purple-700 active:scale-95 text-white shadow-sm'
-                    } text-sm font-extrabold transition-all">
-                    已服用
-                  </button>
-                </div>
-              </div>
-
-              <div class="flex items-center justify-between gap-2 bg-white rounded-xl px-3 py-2 border border-purple-100">
-                <span class="text-xs font-extrabold text-slate-700">本日鉀水次數：</span>
-                <div class="flex items-center gap-1.5">
-                  ${potassiumTargetBtnsHtml}
-                </div>
-              </div>
-
-              <p class="text-xs font-extrabold text-purple-900 bg-white/80 rounded-xl px-3 py-2 border border-purple-100">
-                ${potassiumHintText}
-              </p>
-            </div>
-          </div>
-        `;
-      }
-
       function renderTodayView() {
         const nowDt = new Date();
         const todayKey = toDateKey(nowDt);
@@ -1981,8 +1005,6 @@
         if (dateHeaderEl) {
           dateHeaderEl.textContent = `${nowDt.getFullYear()}年 ${nowDt.getMonth() + 1}月 ${nowDt.getDate()}日（週${WEEKDAYS[nowDt.getDay()]}）`;
         }
-
-        renderTodayMedicationSection();
 
         // Today's Glucose Progress Hero Card (Without Date)
         const todayGlucoseEntries = state.readings
@@ -2207,256 +1229,6 @@
       }
 
       // ======================================================================
-      // RENDER MEDICATION TAKING HISTORY VIEW (TAB 4: 服藥紀錄)
-      // ======================================================================
-      function renderHistoryView() {
-        const titleEl = document.getElementById('medMonthTitleText');
-        if (titleEl) {
-          titleEl.textContent = `${state.medYear}年 ${state.medMonth + 1}月`;
-        }
-
-        const currentNow = new Date();
-        const isCurrentMedMonth =
-          state.medYear === currentNow.getFullYear() && state.medMonth === currentNow.getMonth();
-        const resetBtn = document.getElementById('medResetMonthBtn');
-        if (resetBtn) {
-          resetBtn.classList.toggle('hidden', isCurrentMedMonth);
-        }
-
-        document.querySelectorAll('.med-filter-btn').forEach((btn) => {
-          const active = btn.getAttribute('data-med-filter') === state.medFilter;
-          btn.className = active
-            ? 'med-filter-btn min-h-[42px] py-2 px-1 rounded-xl text-xs font-extrabold bg-white text-blue-900 shadow-xs transition-all'
-            : 'med-filter-btn min-h-[42px] py-2 px-1 rounded-xl text-xs font-extrabold text-slate-700 hover:text-slate-900 transition-all';
-        });
-
-        let totalWestern = 0;
-        let totalInsulin = 0;
-        let totalChinese = 0;
-        let totalPotassium = 0;
-        const dailyGroups = [];
-
-        const allDateKeys = Object.keys(state.medLogs || {}).sort((a, b) => b.localeCompare(a));
-
-        allDateKeys.forEach((dKey) => {
-          const parts = dKey.split('-');
-          if (parts.length !== 3) return;
-          const y = parseInt(parts[0], 10);
-          const m = parseInt(parts[1], 10) - 1;
-          const d = parseInt(parts[2], 10);
-          if (y !== state.medYear || m !== state.medMonth) return;
-
-          const rec = getTodayMedRecord(dKey);
-          const dayInsulinCount = rec.insulinOrange.length + rec.insulinGrey.length;
-          totalWestern += rec.western.length;
-          totalInsulin += dayInsulinCount;
-          totalChinese += rec.chinese.length;
-          totalPotassium += rec.potassium.length;
-
-          const events = [];
-
-          rec.western.forEach((entry, idx) => {
-            const iso = typeof entry === 'string' ? entry : entry.timestamp;
-            const dt = new Date(iso);
-            if (isNaN(dt.getTime())) return;
-            const slotObj =
-              typeof entry === 'object' && entry.slotId
-                ? WESTERN_MED_SLOTS.find((s) => s.id === entry.slotId)
-                : null;
-            events.push({
-              category: 'western',
-              storageKey: 'western',
-              index: idx,
-              timestamp: iso,
-              timeMs: dt.getTime(),
-              timeStr: toTimeStr(dt),
-              title: slotObj ? `西藥（${slotObj.label}）` : '西藥',
-              icon: 'pill',
-              iconBg: 'bg-blue-100 text-blue-700'
-            });
-          });
-
-          rec.insulinOrange.forEach((iso, idx) => {
-            const dt = new Date(iso);
-            if (isNaN(dt.getTime())) return;
-            events.push({
-              category: 'insulin',
-              storageKey: 'insulinOrange',
-              index: idx,
-              timestamp: iso,
-              timeMs: dt.getTime(),
-              timeStr: toTimeStr(dt),
-              title: `胰島素・橙針（第 ${idx + 1} 次）`,
-              icon: 'syringe',
-              iconBg: 'bg-orange-100 text-orange-700'
-            });
-          });
-
-          rec.insulinGrey.forEach((iso, idx) => {
-            const dt = new Date(iso);
-            if (isNaN(dt.getTime())) return;
-            events.push({
-              category: 'insulin',
-              storageKey: 'insulinGrey',
-              index: idx,
-              timestamp: iso,
-              timeMs: dt.getTime(),
-              timeStr: toTimeStr(dt),
-              title: `胰島素・灰針（睡前）`,
-              icon: 'syringe',
-              iconBg: 'bg-slate-200 text-slate-800'
-            });
-          });
-
-          rec.chinese.forEach((iso, idx) => {
-            const dt = new Date(iso);
-            if (isNaN(dt.getTime())) return;
-            events.push({
-              category: 'chinese',
-              storageKey: 'chinese',
-              index: idx,
-              timestamp: iso,
-              timeMs: dt.getTime(),
-              timeStr: toTimeStr(dt),
-              title: `中藥（第 ${idx + 1} 次）`,
-              icon: 'leaf',
-              iconBg: 'bg-amber-100 text-amber-700'
-            });
-          });
-
-          rec.potassium.forEach((iso, idx) => {
-            const dt = new Date(iso);
-            if (isNaN(dt.getTime())) return;
-            events.push({
-              category: 'potassium',
-              storageKey: 'potassium',
-              index: idx,
-              timestamp: iso,
-              timeMs: dt.getTime(),
-              timeStr: toTimeStr(dt),
-              title: `鉀水（降血鉀粉）`,
-              icon: 'cup-soda',
-              iconBg: 'bg-purple-100 text-purple-700'
-            });
-          });
-
-          const filteredEvents = events
-            .filter((ev) => state.medFilter === 'all' || ev.category === state.medFilter)
-            .sort((a, b) => a.timeMs - b.timeMs);
-
-          if (filteredEvents.length > 0) {
-            const dateObj = new Date(y, m, d);
-            const isToday = dKey === toDateKey(currentNow);
-            dailyGroups.push({
-              dateKey: dKey,
-              dateLabel: `${m + 1}月${d}日（週${WEEKDAYS[dateObj.getDay()]}）`,
-              isToday,
-              westernCount: rec.western.length,
-              insulinCount: dayInsulinCount,
-              chineseCount: rec.chinese.length,
-              potassiumCount: rec.potassium.length,
-              events: filteredEvents
-            });
-          }
-        });
-
-        const wCountEl = document.getElementById('medMonthWesternCount');
-        const iCountEl = document.getElementById('medMonthInsulinCount');
-        const cCountEl = document.getElementById('medMonthChineseCount');
-        const pCountEl = document.getElementById('medMonthPotassiumCount');
-        if (wCountEl) wCountEl.textContent = `${totalWestern} 次`;
-        if (iCountEl) iCountEl.textContent = `${totalInsulin} 次`;
-        if (cCountEl) cCountEl.textContent = `${totalChinese} 次`;
-        if (pCountEl) pCountEl.textContent = `${totalPotassium} 次`;
-
-        const container = document.getElementById('medicationHistoryContainer');
-        if (!container) return;
-
-        if (dailyGroups.length === 0) {
-          container.innerHTML = `
-            <div class="bg-white rounded-2xl p-6 border border-blue-100 shadow-sm text-center space-y-2.5">
-              <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
-                <i data-lucide="pill" class="w-6 h-6"></i>
-              </div>
-              <h3 class="text-base font-extrabold text-slate-900">本月尚無相關服藥紀錄</h3>
-              <p class="text-xs font-bold text-slate-500 leading-relaxed">
-                在「今日紀錄」頁面點按西藥、胰島素、中藥或鉀水的打卡按鈕後，所有時間紀錄都會自動保存於此。
-              </p>
-              <button type="button" id="goTodayMedBtn"
-                class="min-h-[46px] mt-1 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold inline-flex items-center gap-1.5">
-                <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                <span>前往今日紀錄打卡</span>
-              </button>
-            </div>
-          `;
-          return;
-        }
-
-        container.innerHTML = dailyGroups
-          .map((group) => {
-            const rowsHtml = group.events
-              .map(
-                (ev) => `
-                  <div class="py-2.5 px-3 bg-slate-50/90 rounded-xl border border-slate-200/80 flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                      <div class="w-9 h-9 rounded-xl ${ev.iconBg} flex items-center justify-center shrink-0">
-                        <i data-lucide="${ev.icon}" class="w-4 h-4"></i>
-                      </div>
-                      <div class="min-w-0">
-                        <p class="text-sm font-extrabold text-slate-900 truncate">${ev.title}</p>
-                        <p class="text-xs font-extrabold text-blue-700 num-tabular mt-0.5">
-                          服用時間：${ev.timeStr}
-                        </p>
-                      </div>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      <button type="button"
-                        data-edit-med-date="${group.dateKey}"
-                        data-edit-med-type="${ev.storageKey}"
-                        data-edit-med-idx="${ev.index}"
-                        class="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-extrabold border border-blue-200 transition-colors">
-                        改時間
-                      </button>
-                      <button type="button"
-                        data-del-med-date="${group.dateKey}"
-                        data-del-med-type="${ev.storageKey}"
-                        data-del-med-idx="${ev.index}"
-                        class="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 text-xs font-extrabold border border-rose-200 transition-colors">
-                        刪除
-                      </button>
-                    </div>
-                  </div>
-                `
-              )
-              .join('');
-
-            return `
-              <div class="bg-white rounded-2xl p-4 border ${
-                group.isToday ? 'border-blue-300 shadow-sm' : 'border-blue-100 shadow-sm'
-              } space-y-3">
-                <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 flex-wrap">
-                  <div class="flex items-center gap-2">
-                    <h3 class="text-base font-black text-blue-950 num-tabular">${group.dateLabel}</h3>
-                    ${
-                      group.isToday
-                        ? '<span class="text-xs font-extrabold bg-blue-600 text-white px-2.5 py-0.5 rounded-full">今天</span>'
-                        : ''
-                    }
-                  </div>
-                  <span class="text-xs font-extrabold text-slate-600 num-tabular">
-                    西藥 ${group.westernCount} • 針劑 ${group.insulinCount} • 中藥 ${group.chineseCount} • 鉀水 ${group.potassiumCount}
-                  </span>
-                </div>
-                <div class="space-y-2">
-                  ${rowsHtml}
-                </div>
-              </div>
-            `;
-          })
-          .join('');
-      }
-
-      // ======================================================================
       // BOTTOM SHEET CELL MODAL (ADD / EDIT / DELETE GLUCOSE IN SLOT)
       // ======================================================================
       function openCellSheet(dateKey, slotId) {
@@ -2539,57 +1311,6 @@
         const modal = document.getElementById('cellSheetModal');
         if (modal) modal.classList.remove('sheet-open');
         state.sheetContext = null;
-      }
-
-      function openMedEditSheet(dateKey, storageKey, idx) {
-        const rec = state.medLogs && state.medLogs[dateKey];
-        if (!rec || !Array.isArray(rec[storageKey]) || !rec[storageKey][idx]) return;
-
-        const entry = rec[storageKey][idx];
-        const iso = typeof entry === 'string' ? entry : entry.timestamp;
-        const dt = new Date(iso);
-        if (isNaN(dt.getTime())) return;
-
-        state.medEditContext = { dateKey, storageKey, idx };
-
-        const titleEl = document.getElementById('medEditTitleText');
-        const subtitleEl = document.getElementById('medEditSubtitleText');
-        const timeInput = document.getElementById('medEditTimeInput');
-
-        const typeLabels = {
-          western: '西藥',
-          insulinOrange: '胰島素・橙針',
-          insulinGrey: '胰島素・灰針',
-          chinese: '中藥',
-          potassium: '鉀水'
-        };
-        const slotObj =
-          storageKey === 'western' && typeof entry === 'object' && entry.slotId
-            ? WESTERN_MED_SLOTS.find((s) => s.id === entry.slotId)
-            : null;
-
-        const parts = dateKey.split('-');
-        const dateLabel = parts.length === 3 ? `${parseInt(parts[1], 10)}月${parseInt(parts[2], 10)}日` : dateKey;
-
-        if (titleEl) {
-          titleEl.textContent = `修改${typeLabels[storageKey] || '服藥'}${slotObj ? `（${slotObj.label}）` : ''}時間`;
-        }
-        if (subtitleEl) {
-          subtitleEl.textContent = `${dateLabel} • 原紀錄時間 ${toTimeStr(dt)}`;
-        }
-        if (timeInput) {
-          timeInput.value = toTimeStr(dt);
-        }
-
-        const modal = document.getElementById('medEditSheetModal');
-        if (modal) modal.classList.add('sheet-open');
-        safeCreateIcons();
-      }
-
-      function closeMedEditSheet() {
-        const modal = document.getElementById('medEditSheetModal');
-        if (modal) modal.classList.remove('sheet-open');
-        state.medEditContext = null;
       }
 
       // ======================================================================
@@ -2869,7 +1590,7 @@
       function switchTab(tabName, skipAutoInit = false) {
         state.activeTab = tabName;
 
-        const sections = ['today', 'monthly', 'log', 'overview', 'history'];
+        const sections = ['today', 'monthly', 'log', 'overview'];
         sections.forEach((sec) => {
           const el = document.getElementById(`view-${sec}`);
           if (el) el.classList.toggle('hidden', sec !== tabName);
@@ -2878,8 +1599,8 @@
         document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
           const isActive = btn.getAttribute('data-tab') === tabName;
           btn.className = isActive
-            ? 'nav-tab-btn min-h-[68px] py-2 px-0.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-blue-800 bg-blue-100/90 border-2 border-blue-300 font-black shadow-xs active:scale-95 transition-all'
-            : 'nav-tab-btn min-h-[68px] py-2 px-0.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-slate-700 hover:bg-slate-100 border-2 border-transparent font-extrabold active:scale-95 transition-all';
+            ? 'nav-tab-btn min-h-[68px] py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-blue-800 bg-blue-100/90 border-2 border-blue-300 font-black shadow-xs active:scale-95 transition-all'
+            : 'nav-tab-btn min-h-[68px] py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-slate-700 hover:bg-slate-100 border-2 border-transparent font-extrabold active:scale-95 transition-all';
         });
 
         if (tabName === 'log' && !skipAutoInit) {
@@ -2887,14 +1608,14 @@
           const todayKey = toDateKey(currentNow);
           const dInput = document.getElementById('glucoseDateInput');
           const tInput = document.getElementById('glucoseTimeInput');
-          if (dInput && !dInput.value) dInput.value = todayKey;
+          if (dInput) dInput.value = todayKey;
           if (tInput) tInput.value = toTimeStr(currentNow);
-          state.selectedSlot = getNextRecommendedSlotForDate(dInput?.value || todayKey);
+          state.selectedSlot = getNextRecommendedSlotForDate(todayKey);
           state.slotManuallyChosen = false;
 
           const bpDInput = document.getElementById('bpDateInput');
           const bpTInput = document.getElementById('bpTimeInput');
-          if (bpDInput && !bpDInput.value) bpDInput.value = todayKey;
+          if (bpDInput) bpDInput.value = todayKey;
           if (bpTInput) bpTInput.value = toTimeStr(currentNow);
         }
 
@@ -2909,7 +1630,6 @@
         renderMonthlyView();
         syncLogFormControls();
         renderOverviewView();
-        renderHistoryView();
         safeCreateIcons();
       }
 
@@ -2954,8 +1674,7 @@
           version: 4,
           exportedAt: new Date().toISOString(),
           displayUnit: state.displayUnit,
-          readings: state.readings,
-          medLogs: state.medLogs
+          readings: state.readings
         };
 
         const jsonStr = JSON.stringify(payload, null, 2);
@@ -2998,9 +1717,6 @@
 
             if (state.importMode === 'replace') {
               state.readings = validReadings;
-              if (parsed && parsed.medLogs && typeof parsed.medLogs === 'object') {
-                state.medLogs = parsed.medLogs;
-              }
             } else {
               const map = new Map();
               state.readings.forEach((r) => map.set(r.id, r));
@@ -3009,10 +1725,6 @@
                 map.set(key, { ...r, id: key });
               });
               state.readings = Array.from(map.values());
-
-              if (parsed && parsed.medLogs && typeof parsed.medLogs === 'object') {
-                state.medLogs = { ...state.medLogs, ...parsed.medLogs };
-              }
             }
 
             saveState();
@@ -3144,47 +1856,13 @@
             fileInput.click();
           }
         });
-        document.getElementById('importJsonBtn')?.addEventListener('click', () => {
-          if (fileInput) {
-            fileInput.value = '';
-            fileInput.click();
-          }
-        });
         fileInput?.addEventListener('change', (e) => {
           const chosenFile = e.target?.files?.[0];
           if (chosenFile) handleImportJsonFile(chosenFile);
         });
 
-        // Today View Delegated Clicks (Medication buttons, Chinese target 0/1/2, Potassium target 0/1, Next Slot, Grid Slots, Log BP)
+        // Today View Delegated Clicks (Next Slot, Grid Slots, Log BP)
         document.getElementById('view-today')?.addEventListener('click', (e) => {
-          const cmTargetBtn = e.target.closest('[data-cm-target]');
-          if (cmTargetBtn) {
-            const num = parseInt(cmTargetBtn.getAttribute('data-cm-target'), 10);
-            if (!isNaN(num)) setTodayChineseTarget(num);
-            return;
-          }
-
-          const potassiumTargetBtn = e.target.closest('[data-potassium-target]');
-          if (potassiumTargetBtn) {
-            const num = parseInt(potassiumTargetBtn.getAttribute('data-potassium-target'), 10);
-            if (!isNaN(num)) setTodayPotassiumTarget(num);
-            return;
-          }
-
-          const medTakeBtn = e.target.closest('[data-med-take]');
-          if (medTakeBtn) {
-            const medType = medTakeBtn.getAttribute('data-med-take');
-            if (medType) recordMedicationDose(medType);
-            return;
-          }
-
-          const medUndoBtn = e.target.closest('[data-med-undo]');
-          if (medUndoBtn) {
-            const medType = medUndoBtn.getAttribute('data-med-undo');
-            if (medType) undoLastMedicationDose(medType);
-            return;
-          }
-
           const nextBtn = e.target.closest('[data-next-slot]');
           if (nextBtn) {
             const slotId = nextBtn.getAttribute('data-next-slot');
@@ -3491,130 +2169,6 @@
             renderAll();
             showToast('已刪除該筆血壓紀錄');
           }
-        });
-
-        // Medication History Tab Controls (Tab 4: 服藥紀錄)
-        document.getElementById('medPrevMonthBtn')?.addEventListener('click', () => {
-          if (state.medMonth === 0) {
-            state.medYear -= 1;
-            state.medMonth = 11;
-          } else {
-            state.medMonth -= 1;
-          }
-          renderHistoryView();
-          safeCreateIcons();
-        });
-
-        document.getElementById('medNextMonthBtn')?.addEventListener('click', () => {
-          if (state.medMonth === 11) {
-            state.medYear += 1;
-            state.medMonth = 0;
-          } else {
-            state.medMonth += 1;
-          }
-          renderHistoryView();
-          safeCreateIcons();
-        });
-
-        document.getElementById('medResetMonthBtn')?.addEventListener('click', () => {
-          const d = new Date();
-          state.medYear = d.getFullYear();
-          state.medMonth = d.getMonth();
-          renderHistoryView();
-          safeCreateIcons();
-        });
-
-        document.querySelectorAll('.med-filter-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.medFilter = btn.getAttribute('data-med-filter') || 'all';
-            renderHistoryView();
-            safeCreateIcons();
-          });
-        });
-
-        document.getElementById('view-history')?.addEventListener('click', (e) => {
-          const goTodayBtn = e.target.closest('#goTodayMedBtn');
-          if (goTodayBtn) {
-            switchTab('today');
-            return;
-          }
-
-          const editBtn = e.target.closest('[data-edit-med-date][data-edit-med-type][data-edit-med-idx]');
-          if (editBtn) {
-            const dKey = editBtn.getAttribute('data-edit-med-date');
-            const mType = editBtn.getAttribute('data-edit-med-type');
-            const idx = parseInt(editBtn.getAttribute('data-edit-med-idx'), 10);
-            if (dKey && mType && !isNaN(idx)) {
-              openMedEditSheet(dKey, mType, idx);
-            }
-            return;
-          }
-
-          const delBtn = e.target.closest('[data-del-med-date][data-del-med-type][data-del-med-idx]');
-          if (delBtn) {
-            const dKey = delBtn.getAttribute('data-del-med-date');
-            const mType = delBtn.getAttribute('data-del-med-type');
-            const idx = parseInt(delBtn.getAttribute('data-del-med-idx'), 10);
-            if (dKey && mType && !isNaN(idx) && state.medLogs[dKey] && Array.isArray(state.medLogs[dKey][mType])) {
-              state.medLogs[dKey][mType].splice(idx, 1);
-              saveState();
-              renderAll();
-              showToast('已刪除該筆服藥紀錄');
-            }
-          }
-        });
-
-        // Medication Edit Time Modal Controls
-        document.getElementById('closeMedEditSheetBtn')?.addEventListener('click', closeMedEditSheet);
-        document.getElementById('medEditSheetBackdrop')?.addEventListener('click', closeMedEditSheet);
-
-        document.getElementById('medEditForm')?.addEventListener('submit', (e) => {
-          e.preventDefault();
-          if (!state.medEditContext) return;
-          const { dateKey, storageKey, idx } = state.medEditContext;
-          const timeInputEl = document.getElementById('medEditTimeInput');
-          const timeVal = parseDirectTimeInput(timeInputEl?.value || '');
-          if (!timeVal) {
-            showToast('請輸入正確時間（例如 08:30 或 0830）');
-            return;
-          }
-          if (timeInputEl) timeInputEl.value = timeVal;
-
-          const rec = state.medLogs && state.medLogs[dateKey];
-          if (!rec || !Array.isArray(rec[storageKey]) || !rec[storageKey][idx]) {
-            closeMedEditSheet();
-            return;
-          }
-
-          const updatedDt = new Date(`${dateKey}T${timeVal}:00`);
-          if (isNaN(updatedDt.getTime())) {
-            showToast('時間格式不正確');
-            return;
-          }
-
-          const updatedIso = updatedDt.toISOString();
-          const currentEntry = rec[storageKey][idx];
-
-          if (storageKey === 'western' && typeof currentEntry === 'object' && currentEntry !== null) {
-            rec[storageKey][idx] = {
-              ...currentEntry,
-              timestamp: updatedIso
-            };
-          } else {
-            rec[storageKey][idx] = updatedIso;
-          }
-
-          // Re-sort chronologically within that day's list
-          rec[storageKey].sort((a, b) => {
-            const ta = new Date(typeof a === 'string' ? a : a.timestamp).getTime();
-            const tb = new Date(typeof b === 'string' ? b : b.timestamp).getTime();
-            return ta - tb;
-          });
-
-          saveState();
-          renderAll();
-          closeMedEditSheet();
-          showToast(`已將服藥時間修改為 ${timeVal}`);
         });
 
         // Auto-format direct typed time fields (e.g., "0830" -> "08:30")
