@@ -76,7 +76,36 @@
     }
 
     .safe-bottom {
-      padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+
+    .bottom-nav-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 28rem;
+      z-index: 40;
+    }
+
+    @media (min-width: 640px) {
+      .bottom-nav-bar {
+        position: sticky;
+        left: auto;
+        transform: none;
+        max-width: none;
+      }
+    }
+
+    .nav-tab-btn {
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+    }
+
+    .nav-tab-btn * {
+      pointer-events: none;
     }
 
     @keyframes sheetSlideUp {
@@ -147,7 +176,7 @@
       </header>
 
       <!-- Main Scrollable Body -->
-      <main id="mainScrollContainer" class="flex-1 overflow-y-auto px-3.5 pt-4 pb-28 space-y-4">
+      <main id="mainScrollContainer" class="flex-1 overflow-y-auto px-3.5 pt-4 pb-36 space-y-4">
 
         <!-- ================================================================== -->
         <!-- TAB 0: 今日紀錄 (TODAY OVERVIEW & MEDICATION REMINDER)             -->
@@ -507,36 +536,36 @@
         </section>
       </main>
 
-      <!-- Fixed Bottom Navigation Bar (5 Tabs — Elderly-Friendly Large Labels) -->
-      <nav class="sticky bottom-0 z-30 bg-white/95 backdrop-blur-md border-t border-blue-100 px-1 pt-1.5 safe-bottom grid grid-cols-5 gap-0.5 shrink-0">
+      <!-- Fixed Bottom Navigation Bar (5 Tabs — Elderly-Friendly Large Touch Targets) -->
+      <nav aria-label="主導覽列" class="bottom-nav-bar bg-white/98 backdrop-blur-md border-t-2 border-blue-200 shadow-[0_-6px_20px_rgba(15,23,42,0.08)] px-1.5 pt-2 safe-bottom grid grid-cols-5 gap-1 shrink-0">
         <button type="button" data-tab="today"
-          class="nav-tab-btn min-h-[58px] py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 text-blue-700 bg-blue-50/70 font-extrabold transition-all">
-          <i data-lucide="calendar-heart" class="w-6 h-6"></i>
-          <span class="text-xs leading-none">今日紀錄</span>
+          class="nav-tab-btn min-h-[68px] py-2 px-0.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-blue-800 bg-blue-100/90 border-2 border-blue-300 font-black shadow-xs active:scale-95 transition-all">
+          <i data-lucide="calendar-heart" class="w-7 h-7"></i>
+          <span class="text-xs font-black leading-none tracking-tight">今日紀錄</span>
         </button>
 
         <button type="button" data-tab="monthly"
-          class="nav-tab-btn min-h-[58px] py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 text-slate-600 hover:text-slate-900 font-bold transition-all">
-          <i data-lucide="table-2" class="w-6 h-6"></i>
-          <span class="text-xs leading-none">血糖</span>
+          class="nav-tab-btn min-h-[68px] py-2 px-0.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-slate-700 hover:bg-slate-100 border-2 border-transparent font-extrabold active:scale-95 transition-all">
+          <i data-lucide="table-2" class="w-7 h-7"></i>
+          <span class="text-xs font-extrabold leading-none tracking-tight">血糖</span>
         </button>
 
         <button type="button" data-tab="log"
-          class="nav-tab-btn min-h-[58px] py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 text-slate-600 hover:text-slate-900 font-bold transition-all">
-          <i data-lucide="plus-circle" class="w-6 h-6"></i>
-          <span class="text-xs leading-none">紀錄</span>
+          class="nav-tab-btn min-h-[68px] py-2 px-0.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-slate-700 hover:bg-slate-100 border-2 border-transparent font-extrabold active:scale-95 transition-all">
+          <i data-lucide="plus-circle" class="w-7 h-7"></i>
+          <span class="text-xs font-extrabold leading-none tracking-tight">紀錄</span>
         </button>
 
         <button type="button" data-tab="overview"
-          class="nav-tab-btn min-h-[58px] py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 text-slate-600 hover:text-slate-900 font-bold transition-all">
-          <i data-lucide="heart-pulse" class="w-6 h-6"></i>
-          <span class="text-xs leading-none">血壓</span>
+          class="nav-tab-btn min-h-[68px] py-2 px-0.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-slate-700 hover:bg-slate-100 border-2 border-transparent font-extrabold active:scale-95 transition-all">
+          <i data-lucide="heart-pulse" class="w-7 h-7"></i>
+          <span class="text-xs font-extrabold leading-none tracking-tight">血壓</span>
         </button>
 
         <button type="button" data-tab="history"
-          class="nav-tab-btn min-h-[58px] py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 text-slate-600 hover:text-slate-900 font-bold transition-all">
-          <i data-lucide="pill" class="w-6 h-6"></i>
-          <span class="text-xs leading-none">服藥紀錄</span>
+          class="nav-tab-btn min-h-[68px] py-2 px-0.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-slate-700 hover:bg-slate-100 border-2 border-transparent font-extrabold active:scale-95 transition-all">
+          <i data-lucide="pill" class="w-7 h-7"></i>
+          <span class="text-xs font-extrabold leading-none tracking-tight">服藥紀錄</span>
         </button>
       </nav>
 
@@ -2780,8 +2809,8 @@
         document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
           const isActive = btn.getAttribute('data-tab') === tabName;
           btn.className = isActive
-            ? 'nav-tab-btn min-h-[58px] py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 text-blue-700 bg-blue-50/70 font-extrabold transition-all'
-            : 'nav-tab-btn min-h-[58px] py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 text-slate-600 hover:text-slate-900 font-bold transition-all';
+            ? 'nav-tab-btn min-h-[68px] py-2 px-0.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-blue-800 bg-blue-100/90 border-2 border-blue-300 font-black shadow-xs active:scale-95 transition-all'
+            : 'nav-tab-btn min-h-[68px] py-2 px-0.5 rounded-2xl flex flex-col items-center justify-center gap-1.5 text-slate-700 hover:bg-slate-100 border-2 border-transparent font-extrabold active:scale-95 transition-all';
         });
 
         if (tabName === 'log' && !skipAutoInit) {
