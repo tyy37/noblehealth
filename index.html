@@ -742,9 +742,9 @@
       const MGDL_PER_MMOL = 18.0182;
 
       const PRIMARY_SLOTS = [
-        { id: 'fasting', label: '空腹', defaultTime: '07:30' },
-        { id: 'before_lunch', label: '午餐前', defaultTime: '12:00' },
-        { id: 'before_dinner', label: '晚餐前', defaultTime: '18:00' },
+        { id: 'fasting', label: '空腹', defaultTime: '09:00' },
+        { id: 'before_lunch', label: '午餐前', defaultTime: '13:00' },
+        { id: 'before_dinner', label: '晚餐前', defaultTime: '19:00' },
         { id: 'bedtime', label: '睡前', defaultTime: '22:00' }
       ];
 
@@ -756,25 +756,26 @@
       const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 
       // 7 Western Medicine Daily Slots with standard anchor hours & smart next-slot estimation
+      // 早餐 09:00、午餐 13:00、晚餐 19:00（餐前約 30–60 分鐘、餐後約 30 分鐘）
       const WESTERN_MED_SLOTS = [
-        { id: 'morning', label: '早上', defaultHour: 7, defaultMin: 30, minGapMins: 30 },
-        { id: 'after_breakfast', label: '早餐後', defaultHour: 8, defaultMin: 30, minGapMins: 150 },
-        { id: 'before_lunch', label: '午餐前', defaultHour: 11, defaultMin: 30, minGapMins: 30 },
-        { id: 'after_lunch', label: '午餐後', defaultHour: 12, defaultMin: 30, minGapMins: 240 },
-        { id: 'before_dinner', label: '晚餐前', defaultHour: 17, defaultMin: 30, minGapMins: 30 },
-        { id: 'after_dinner', label: '晚餐後', defaultHour: 18, defaultMin: 30, minGapMins: 150 },
+        { id: 'morning', label: '早上', defaultHour: 8, defaultMin: 30, minGapMins: 30 },
+        { id: 'after_breakfast', label: '早餐後', defaultHour: 9, defaultMin: 30, minGapMins: 150 },
+        { id: 'before_lunch', label: '午餐前', defaultHour: 12, defaultMin: 30, minGapMins: 30 },
+        { id: 'after_lunch', label: '午餐後', defaultHour: 13, defaultMin: 30, minGapMins: 240 },
+        { id: 'before_dinner', label: '晚餐前', defaultHour: 18, defaultMin: 30, minGapMins: 30 },
+        { id: 'after_dinner', label: '晚餐後', defaultHour: 19, defaultMin: 30, minGapMins: 150 },
         { id: 'bedtime', label: '睡前', defaultHour: 22, defaultMin: 0, minGapMins: 480 }
       ];
 
       function detectWesternSlotByTime(dt, completedSlotIds = []) {
         const mins = dt.getHours() * 60 + dt.getMinutes();
         let candidateId = 'bedtime';
-        if (mins < 8 * 60) candidateId = 'morning';
-        else if (mins < 10 * 60 + 30) candidateId = 'after_breakfast';
-        else if (mins < 12 * 60 + 15) candidateId = 'before_lunch';
-        else if (mins < 15 * 60 + 30) candidateId = 'after_lunch';
-        else if (mins < 18 * 60 + 15) candidateId = 'before_dinner';
-        else if (mins < 20 * 60 + 45) candidateId = 'after_dinner';
+        if (mins < 9 * 60) candidateId = 'morning';
+        else if (mins < 11 * 60 + 30) candidateId = 'after_breakfast';
+        else if (mins < 13 * 60 + 15) candidateId = 'before_lunch';
+        else if (mins < 16 * 60 + 30) candidateId = 'after_lunch';
+        else if (mins < 19 * 60 + 15) candidateId = 'before_dinner';
+        else if (mins < 21 * 60) candidateId = 'after_dinner';
         else candidateId = 'bedtime';
 
         if (!completedSlotIds.includes(candidateId)) {
@@ -789,7 +790,7 @@
         return WESTERN_MED_SLOTS.find((s) => !completedSlotIds.includes(s.id)) || WESTERN_MED_SLOTS[WESTERN_MED_SLOTS.length - 1];
       }
 
-      function computeNextWesternSchedule(westernLogs, chineseLogs = []) {
+      function computeNextWesternSchedule(westernLogs, chineseLogs = [], potassiumLogs = []) {
         const lastChineseIso =
           Array.isArray(chineseLogs) && chineseLogs.length > 0
             ? chineseLogs[chineseLogs.length - 1]
@@ -799,6 +800,32 @@
           lastChineseDt && !isNaN(lastChineseDt.getTime())
             ? new Date(lastChineseDt.getTime() + 120 * 60000)
             : null;
+
+        const lastPotassiumIso =
+          Array.isArray(potassiumLogs) && potassiumLogs.length > 0
+            ? potassiumLogs[potassiumLogs.length - 1]
+            : null;
+        const lastPotassiumDt = lastPotassiumIso ? new Date(lastPotassiumIso) : null;
+        const minTargetAfterPotassium =
+          lastPotassiumDt && !isNaN(lastPotassiumDt.getTime())
+            ? new Date(lastPotassiumDt.getTime() + 180 * 60000)
+            : null;
+
+        function applyOtherMedDelays(baseDt) {
+          let dt = baseDt;
+          let delayedByChinese = false;
+          let delayedByPotassium = false;
+          if (minTargetAfterChinese && minTargetAfterChinese > dt) {
+            dt = minTargetAfterChinese;
+            delayedByChinese = true;
+          }
+          if (minTargetAfterPotassium && minTargetAfterPotassium > dt) {
+            dt = minTargetAfterPotassium;
+            delayedByPotassium = true;
+            delayedByChinese = false;
+          }
+          return { dt, delayedByChinese, delayedByPotassium };
+        }
 
         if (!Array.isArray(westernLogs) || westernLogs.length === 0) {
           const nowDt = new Date();
@@ -811,12 +838,8 @@
             suggestedSlot.defaultMin,
             0
           );
-          let estimatedDt = standardTarget > nowDt ? standardTarget : nowDt;
-          let delayedByChinese = false;
-          if (minTargetAfterChinese && minTargetAfterChinese > estimatedDt) {
-            estimatedDt = minTargetAfterChinese;
-            delayedByChinese = true;
-          }
+          const initialDt = standardTarget > nowDt ? standardTarget : nowDt;
+          const { dt: estimatedDt, delayedByChinese, delayedByPotassium } = applyOtherMedDelays(initialDt);
           const isTomorrow = toDateKey(estimatedDt) !== toDateKey(nowDt);
           const timeStr =
             estimatedDt > nowDt
@@ -827,6 +850,7 @@
             nextSlotLabel: suggestedSlot.label,
             nextTimeStr: timeStr,
             delayedByChinese,
+            delayedByPotassium,
             isAllDone: false
           };
         }
@@ -873,17 +897,13 @@
             WESTERN_MED_SLOTS[0].defaultMin,
             0
           );
-          let estimatedDt = tomorrowMorning;
-          let delayedByChinese = false;
-          if (minTargetAfterChinese && minTargetAfterChinese > estimatedDt) {
-            estimatedDt = minTargetAfterChinese;
-            delayedByChinese = true;
-          }
+          const { dt: estimatedDt, delayedByChinese, delayedByPotassium } = applyOtherMedDelays(tomorrowMorning);
           return {
             completedSlots,
             nextSlotLabel: `明日 ${WESTERN_MED_SLOTS[0].label}`,
             nextTimeStr: toTimeStr(estimatedDt),
             delayedByChinese,
+            delayedByPotassium,
             isAllDone: true
           };
         }
@@ -898,13 +918,8 @@
           0
         );
         const minTargetByPress = new Date(lastDt.getTime() + currentSlotMeta.minGapMins * 60000);
-        let estimatedDt = standardTarget > minTargetByPress ? standardTarget : minTargetByPress;
-        let delayedByChinese = false;
-
-        if (minTargetAfterChinese && minTargetAfterChinese > estimatedDt) {
-          estimatedDt = minTargetAfterChinese;
-          delayedByChinese = true;
-        }
+        const baseTarget = standardTarget > minTargetByPress ? standardTarget : minTargetByPress;
+        const { dt: estimatedDt, delayedByChinese, delayedByPotassium } = applyOtherMedDelays(baseTarget);
 
         const isTomorrow = toDateKey(estimatedDt) !== toDateKey(lastDt);
 
@@ -913,6 +928,7 @@
           nextSlotLabel: `${isTomorrow ? '明日 ' : ''}${nextSlot.label}`,
           nextTimeStr: toTimeStr(estimatedDt),
           delayedByChinese,
+          delayedByPotassium,
           isAllDone: false
         };
       }
@@ -1546,17 +1562,20 @@
         const isoNow = nowDt.toISOString();
 
         if (medType === 'western') {
-          const sched = computeNextWesternSchedule(rec.western, rec.chinese);
+          const sched = computeNextWesternSchedule(rec.western, rec.chinese, rec.potassium);
           const slotObj = detectWesternSlotByTime(nowDt, sched.completedSlots);
           rec.western.push({ timestamp: isoNow, slotId: slotObj.id });
           saveState();
           renderAll();
           const cmEst = toTimeStr(new Date(nowDt.getTime() + 120 * 60000));
-          showToast(
-            rec.chineseTarget > 0
-              ? `已記錄西藥（${slotObj.label}），中藥預計 ${cmEst} 後服用`
-              : `已記錄西藥（${slotObj.label} ${toTimeStr(nowDt)}）`
-          );
+          const potEst = toTimeStr(new Date(nowDt.getTime() + 180 * 60000));
+          if (rec.potassiumTarget > 0 && rec.potassium.length < rec.potassiumTarget) {
+            showToast(`已記錄西藥（${slotObj.label}），鉀水需於 ${potEst} 後服用（隔3小時）`);
+          } else if (rec.chineseTarget > 0) {
+            showToast(`已記錄西藥（${slotObj.label}），中藥預計 ${cmEst} 後服用（隔2小時）`);
+          } else {
+            showToast(`已記錄西藥（${slotObj.label} ${toTimeStr(nowDt)}）`);
+          }
         } else if (medType === 'insulinOrange') {
           rec.insulinOrange.push(isoNow);
           saveState();
@@ -1575,8 +1594,8 @@
           rec.chinese.push(isoNow);
           saveState();
           renderAll();
-          const nextWestMin = toTimeStr(new Date(nowDt.getTime() + 120 * 60000));
-          showToast(`已記錄中藥（${toTimeStr(nowDt)}），西藥需於 ${nextWestMin} 後服用`);
+          const next2Hr = toTimeStr(new Date(nowDt.getTime() + 120 * 60000));
+          showToast(`已記錄中藥（${toTimeStr(nowDt)}），西藥及鉀水需於 ${next2Hr} 後服用（隔2小時）`);
         } else if (medType === 'potassium') {
           if (rec.potassiumTarget === 0) {
             rec.potassiumTarget = 1;
@@ -1585,7 +1604,9 @@
           saveState();
           renderAll();
           const weeklyCnt = getWeeklyPotassiumCount(nowDt);
-          showToast(`已記錄鉀水（${toTimeStr(nowDt)}），本週累計 ${weeklyCnt} / 3 次`);
+          const nextWest3Hr = toTimeStr(new Date(nowDt.getTime() + 180 * 60000));
+          const nextCm2Hr = toTimeStr(new Date(nowDt.getTime() + 120 * 60000));
+          showToast(`已記錄鉀水（本週 ${weeklyCnt}/3 次），西藥需隔 3 小時（${nextWest3Hr} 後）、中藥需隔 2 小時（${nextCm2Hr} 後）`);
         }
       }
 
@@ -1611,7 +1632,7 @@
         const todayKey = toDateKey(nowDt);
         const rec = getTodayMedRecord(todayKey);
 
-        const westSched = computeNextWesternSchedule(rec.western, rec.chinese);
+        const westSched = computeNextWesternSchedule(rec.western, rec.chinese, rec.potassium);
         const lastWestEntry = rec.western.length > 0 ? rec.western[rec.western.length - 1] : null;
         const lastWestIso = lastWestEntry
           ? typeof lastWestEntry === 'string'
@@ -1637,24 +1658,46 @@
         const weeklyPotassiumCount = getWeeklyPotassiumCount(nowDt);
         const weeklyRemaining = Math.max(0, 3 - weeklyPotassiumCount);
 
-        // Calculate Chinese Medicine estimated time (2 hours after Western medicine)
+        // Calculate Chinese Medicine estimated time (2 hours after Western medicine AND 2 hours after Potassium water)
         let chineseNextText = '請先服用西藥，系統將自動推算 2 小時後時間';
         if (rec.chineseTarget === 0) {
           chineseNextText = '今日設定不需服用中藥（0 次）';
         } else if (rec.chinese.length >= rec.chineseTarget) {
           chineseNextText = `今日中藥已全部完成（${rec.chinese.length} / ${rec.chineseTarget} 次）`;
-        } else if (lastWestDt) {
-          const estCmDt = new Date(lastWestDt.getTime() + 120 * 60000);
-          const isCmTomorrow = toDateKey(estCmDt) !== todayKey;
-          chineseNextText = `預計 ${isCmTomorrow ? '明日 ' : ''}${toTimeStr(estCmDt)} 服用（西藥後 2 小時）`;
+        } else {
+          const afterWestCm = lastWestDt ? new Date(lastWestDt.getTime() + 120 * 60000) : null;
+          const afterPotCm = lastPotassiumDt ? new Date(lastPotassiumDt.getTime() + 120 * 60000) : null;
+          let targetCmDt = null;
+          let cmReason = '';
+
+          if (afterWestCm && afterPotCm) {
+            if (afterPotCm > afterWestCm) {
+              targetCmDt = afterPotCm;
+              cmReason = '鉀水後 2 小時';
+            } else {
+              targetCmDt = afterWestCm;
+              cmReason = '西藥後 2 小時';
+            }
+          } else if (afterPotCm) {
+            targetCmDt = afterPotCm;
+            cmReason = '鉀水後 2 小時';
+          } else if (afterWestCm) {
+            targetCmDt = afterWestCm;
+            cmReason = '西藥後 2 小時';
+          }
+
+          if (targetCmDt) {
+            const isCmTomorrow = toDateKey(targetCmDt) !== todayKey;
+            chineseNextText = `預計 ${isCmTomorrow ? '明日 ' : ''}${toTimeStr(targetCmDt)} 後服用（${cmReason}）`;
+          }
         }
 
-        // Calculate Insulin Orange (before meals) & Grey (bedtime) status
-        let orangeNextText = '每次進食前施打（早餐前、午餐前、晚餐前）';
+        // Calculate Insulin Orange (before meals: 早餐 09:00, 午餐 13:00, 晚餐 19:00) & Grey (bedtime) status
+        let orangeNextText = '每次進食前施打（早餐 09:00、午餐 13:00、晚餐 19:00 前）';
         if (lastOrangeDt) {
           const mins = lastOrangeDt.getHours() * 60 + lastOrangeDt.getMinutes();
-          if (mins < 10 * 60 + 30) orangeNextText = '下次預計：午餐進食前（約 12:00）';
-          else if (mins < 15 * 60 + 30) orangeNextText = '下次預計：晚餐進食前（約 18:00）';
+          if (mins < 11 * 60 + 30) orangeNextText = '下次預計：午餐進食前（約 13:00）';
+          else if (mins < 16 * 60 + 30) orangeNextText = '下次預計：晚餐進食前（約 19:00）';
           else orangeNextText = '今日三餐前橙針已完成';
         }
 
@@ -1663,12 +1706,38 @@
             ? `今日睡前灰針已完成（${toTimeStr(lastGreyDt)}）`
             : '每日睡前施打一次（約 22:00）';
 
-        // Potassium water weekly reminder text
+        // Potassium water weekly & spacing reminder text (3 hours from Western, 2 hours from Chinese)
+        const afterWestPot = lastWestDt ? new Date(lastWestDt.getTime() + 180 * 60000) : null;
+        const afterCmPot = lastChineseDt ? new Date(lastChineseDt.getTime() + 120 * 60000) : null;
+        let targetPotDt = null;
+        let potReason = '';
+
+        if (afterWestPot && afterCmPot) {
+          if (afterWestPot >= afterCmPot) {
+            targetPotDt = afterWestPot;
+            potReason = '西藥後 3 小時';
+          } else {
+            targetPotDt = afterCmPot;
+            potReason = '中藥後 2 小時';
+          }
+        } else if (afterWestPot) {
+          targetPotDt = afterWestPot;
+          potReason = '西藥後 3 小時';
+        } else if (afterCmPot) {
+          targetPotDt = afterCmPot;
+          potReason = '中藥後 2 小時';
+        }
+
         let potassiumHintText = '';
         if (weeklyPotassiumCount >= 3) {
           potassiumHintText = `本週已達標完成 ${weeklyPotassiumCount} / 3 次鉀水！`;
+        } else if (rec.potassium.length > 0) {
+          potassiumHintText = `今日已完成鉀水 • 本週已服 ${weeklyPotassiumCount} / 3 次，還需 ${weeklyRemaining} 次`;
+        } else if (targetPotDt) {
+          const isPotTomorrow = toDateKey(targetPotDt) !== todayKey;
+          potassiumHintText = `預計 ${isPotTomorrow ? '明日 ' : ''}${toTimeStr(targetPotDt)} 後服用（${potReason}）• 本週已服 ${weeklyPotassiumCount}/3 次`;
         } else {
-          potassiumHintText = `本週已服 ${weeklyPotassiumCount} / 3 次，本週還需服用 ${weeklyRemaining} 次`;
+          potassiumHintText = `本週已服 ${weeklyPotassiumCount} / 3 次，本週還需服用 ${weeklyRemaining} 次（需隔西藥3小時、中藥2小時）`;
         }
 
         const slotPillsHtml = WESTERN_MED_SLOTS.map((s) => {
@@ -1711,7 +1780,6 @@
                 <i data-lucide="pill" class="w-5 h-5 text-blue-600"></i>
                 <span>今日用藥提醒</span>
               </h3>
-              <span class="text-xs font-extrabold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full">中西藥隔 2 小時</span>
             </div>
 
             <!-- 1. 西藥 (Western Medicine - 7 Slots) -->
@@ -1743,6 +1811,7 @@
 
               <div class="bg-white rounded-xl px-3 py-2 border border-blue-100 text-xs font-extrabold text-blue-900">
                 下次預計：<span class="text-blue-700">${westSched.nextSlotLabel}（${westSched.nextTimeStr}）</span>
+                ${westSched.delayedByPotassium ? '<span class="block text-purple-700 mt-0.5">⚠️ 留意：需隔鉀水服用時間後 3 小時</span>' : ''}
                 ${westSched.delayedByChinese ? '<span class="block text-amber-700 mt-0.5">⚠️ 留意：需隔中藥服用時間後 2 小時</span>' : ''}
               </div>
 
